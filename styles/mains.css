@@ -44,6 +44,13 @@
 .est-jouee .mains__matiere{opacity:1}
 .mains__appel .icone{transition:translate .45s var(--glisse)}
 .mains__appel:hover .icone{translate:5px 0}
+/* Sur un décor clair (data-clair sur sa pastille), le titre et son cadre passent à l'encre */
+.mains__titre,.mains__titre>i,.mains__titre::before,.mains__titre span{transition-property:color,scale,background-color,border-color}
+.fond-clair .mains__titre{color:var(--encre)}
+.fond-clair .mains__titre span{color:var(--accent)}
+.fond-clair .mains__titre::before{border-color:color-mix(in srgb,var(--encre) 75%,transparent);background:rgb(255 255 255/.3)}
+.fond-clair .mains__titre>i{background:var(--encre)}
+.fond-clair .mains__matiere[aria-pressed=true]::before{outline-color:var(--encre)}
 @media (max-width:820px){
   .mains__scene{--large:40cqw;--fin:.95}
   .mains{--titre-haut:57.5svh;--titre-corps:5.7vw;--sous:calc(var(--titre-haut) + var(--titre-corps)*1.9 + 26px)}

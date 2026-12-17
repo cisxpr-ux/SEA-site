@@ -7,7 +7,7 @@
 // Qui s'en sert : outils/sites/pieces/tour, outils/sites/cartes.mjs.
 const ORDINATEUR = (() => {
   'use strict';
-  const L = 3.2, P = 2.2, EP = .088, H = 2.17, EC = .055, RATIO = 1.54, METAL = .058, NOIR = .034;   // largeur, profondeur et épaisseur du socle, hauteur et épaisseur du capot ; l'image de l'écran (largeur sur hauteur) ; autour d'elle, un filet noir, puis le bord de métal, franc, comme sur un MacBook Pro
+  const L = 3.2, P = 2.2, EP = .088, H = 2.17, EC = .055, RATIO = 1.54, METAL = .058, NOIR = .042;   // largeur, profondeur et épaisseur du socle, hauteur et épaisseur du capot ; l'image de l'écran (largeur sur hauteur) ; autour d'elle, un filet noir, puis le bord de métal, franc, comme sur un MacBook Pro
   const EL = L - 2 * (METAL + NOIR), EH = EL / RATIO;
   const AXE = { y: EP / 2 + EC / 2 - .06, z: -P / 2 + .03 }, RECUL = .06, BAS = -.03;    // l'axe, dans l'encoche ; le capot est derrière lui de RECUL, et descend sous lui de BAS
   const VERRE = EC / 2 + .003, ENCOCHE = [2.5, .07];                                   // l'écran, devant le milieu du capot ; l'encoche, large et profonde
@@ -62,7 +62,7 @@ const ORDINATEUR = (() => {
     const capot = new THREE.Mesh(commun.capot, coque); capot.position.set(0, BAS + H / 2, -RECUL); charniere.add(capot);
     if (stickers) { const dos = new THREE.Mesh(commun.dos, new THREE.MeshStandardMaterial({ map: stickers, transparent: true, roughness: .5 })); dos.position.set(0, BAS + H / 2, -RECUL - EC / 2 - .002); dos.rotation.y = Math.PI; charniere.add(dos); }
     const bord = new THREE.Mesh(commun.bord, commun.noir); bord.position.set(0, BAS + H / 2, EC / 2 + .001 - RECUL); charniere.add(bord);
-    const verre = new THREE.MeshBasicMaterial({ map: null, toneMapped: false });
+    const verre = new THREE.MeshBasicMaterial({ map: null, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });   // toujours devant le filet noir, sans trembler
     const ecran = new THREE.Mesh(commun.ecran, verre); ecran.position.set(0, ECRAN.y - AXE.y, VERRE - RECUL); charniere.add(ecran);
     tourne.add(charniere); tout.add(tourne);
     const o = { tout, tourne, charniere, verre, ecran, touches, angle: 106, clos: 0, vers: 0, elan: 0, basculer, vivre };
@@ -83,7 +83,7 @@ const ORDINATEUR = (() => {
     const places = []; for (let r = 0; r < 5; r++) { const n = r === 4 ? 7 : 13, l = r === 4 ? [1, 1, 1, 5.6, 1, 1, 1] : Array(n).fill(1); let x = -1.29; const un = 2.58 / l.reduce((a, b) => a + b); l.forEach(w => { places.push([x + un * w / 2, -.36 + (r - 2) * .205, (un * w - .035) / .165]); x += un * w; }); }
     return {
       base: plaque(L, P, .17, EP, .028, forme, { encoche: ENCOCHE }), capot: plaque(L, H, .17, EC, .02, forme, envers), dos: new THREE.PlaneGeometry(L, H), barrette: new THREE.CylinderGeometry(.034, .034, ENCOCHE[0] - .08, 20), bord: face(L - 2 * METAL, H - 2 * METAL, .118, forme, envers), ecran: face(EL, EH, .088), clavier: face(2.74, 1.14, .09),
-      touche: new THREE.BoxGeometry(.165, .012, .16), places, pave: face(1.12, .66, .07), noir: new THREE.MeshBasicMaterial({ color: '#0c0d10', toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), charbon: new THREE.MeshStandardMaterial({ color: '#15161a', roughness: .55, metalness: .3 }),
+      touche: new THREE.BoxGeometry(.165, .012, .16), places, pave: face(1.12, .66, .07), noir: new THREE.MeshBasicMaterial({ color: '#0c0d10', toneMapped: false }), charbon: new THREE.MeshStandardMaterial({ color: '#15161a', roughness: .55, metalness: .3 }),
     };
   }
   return { L, P, EL, EH, RATIO, ECRAN, plaque, face, pieces, creer };

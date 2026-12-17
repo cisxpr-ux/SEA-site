@@ -13,7 +13,7 @@
   couper(titre); titre.setAttribute('aria-label', phrase);
   // Les matières du serveur, des pastilles sous le bouton : chacune demande son image à la sonde, qui la télécharge et l'ouvre depuis la pastille ;
   // l'approcher la prépare déjà, et la pastille respire tant que l'image descend
-  const sonde = zone.querySelector('.sonde'), matieres = [...zone.querySelectorAll('.mains__matiere')], marquer = i => matieres.forEach((b, j) => { b.setAttribute('aria-pressed', i === j); b.removeAttribute('aria-busy'); });
+  const sonde = zone.querySelector('.sonde'), matieres = [...zone.querySelectorAll('.mains__matiere')], marquer = i => matieres.forEach((b, j) => { b.setAttribute('aria-pressed', i === j); b.removeAttribute('aria-busy'); }) || zone.classList.toggle('fond-clair', 'clair' in matieres[i].dataset);
   if (sonde && matieres.length) { marquer(0); sonde.addEventListener('sonde:change', ({ detail }) => marquer(detail)); }
   matieres.forEach((b, i) => ['pointerenter', 'focus'].forEach(e => b.addEventListener(e, () => sonde.dispatchEvent(new CustomEvent('sonde:prevoir', { detail: i })))));
   matieres.forEach((b, i) => b.addEventListener('click', () => { if (b.getAttribute('aria-pressed') !== 'true') b.setAttribute('aria-busy', true); const r = b.getBoundingClientRect(); sonde.dispatchEvent(new CustomEvent('sonde:aller', { detail: { rang: i, x: r.left + r.width / 2, y: r.top + r.height / 2 } })); }));

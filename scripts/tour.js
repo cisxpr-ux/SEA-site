@@ -73,7 +73,8 @@
     const pieces = ORDINATEUR.pieces();
     const postes = CHAPITRES.map((m, i) => {
       const o = ORDINATEUR.creer(m.coque, pieces, m.stickers && texture(m.stickers));
-      o.cible = new THREE.WebGLRenderTarget(1280, Math.round(1280 / RATIO), { samples: 4, colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 });   // réduit en douceur : le texte ne scintille pas quand la page défile o.verre.map = o.cible.texture; o.vu = false;
+      // L'image de l'écran a ses réductions toutes prêtes : petite, elle se lisse, et le texte ne scintille pas quand la page défile
+      o.cible = new THREE.WebGLRenderTarget(1280, Math.round(1280 / RATIO), { samples: 4, colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 }); o.verre.map = o.cible.texture; o.vu = false;
       Object.defineProperty(o, 'monde', { get: () => o.fait ||= m.image ? capture(m) : monde(m.cle, i === N - 1 ? .8 : .5) });
       scene.add(o.tout); return o;
     });
