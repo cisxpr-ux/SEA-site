@@ -1,0 +1,63 @@
+/* L'autre dimension : une mer de soie vue d'en haut, la nuit, tissée de signes. Le drap est une photo ; ses plis sont relus en signes par-dessus (piece.js). Quatre mains posent les projets dessus.
+   Une carte a sa place : --x --y son milieu, --e sa largeur en part de celle qu'elle a en grand, --r son angle.
+     au départ       hors de l'écran, au bout d'une main
+     est-posee       sur la soie (--px --py --pr, une par carte)
+     est-ouverte     au milieu, en grand ; les autres s'écartent (--lx --ly)
+   La main tient la carte par son coin du dehors, en haut : le pouce devant, les doigts derrière. « tient » la pose, sans quoi elle est retirée dans son coin de l'écran */
+.soie{overflow:hidden;container-type:size;background:var(--abysse);color:#fff}
+.soie__forme{position:absolute;width:0;height:0}
+.soie__fond img,.soie__signes,.soie__signes canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.soie__fond img{opacity:.62}
+.soie__signes{mix-blend-mode:screen}
+.soie__mots{position:absolute;left:50%;top:50%;display:grid;justify-items:center;gap:10px;width:min(26em,38cqw);text-align:center;translate:-50% calc(-50% + 18px);opacity:0;transition:opacity .7s ease,translate .9s cubic-bezier(.2,.7,.2,1)}
+.est-prete:not(.est-devant) .soie__mots{opacity:1;translate:-50% -50%}
+.soie h2{color:transparent;background:linear-gradient(100deg,#fff 20%,var(--clair) 55%,var(--lagon));background-clip:text;-webkit-background-clip:text;font-size:clamp(36px,4.1cqw,66px);line-height:1.3;padding:0 .12em;white-space:nowrap}
+.soie__mots p{color:var(--ecume);font-size:clamp(16px,1.3cqw,19px);text-wrap:balance}
+
+.soie__carte{--large:min(92cqh,84cqw);--cote:1;--unite:calc(1cqw/min(92cqh,84cqw));position:absolute;left:0;top:0;width:var(--large);aspect-ratio:1.6;translate:calc(var(--x,50cqw) - 50%) calc(var(--y,50cqh) - 50%);rotate:var(--r,0deg);scale:var(--e,1);
+  transition:translate var(--duree,1s) cubic-bezier(.3,.75,.2,1),rotate var(--duree,1s) cubic-bezier(.3,.75,.2,1),scale var(--duree,1s) cubic-bezier(.3,.75,.2,1)}
+/* Le contour : blanc, son bord bas en vague ; dedans, la teinte du projet, au même dessin */
+.soie__cadre{position:absolute;inset:0;background:#fff;clip-path:url(#soie-vague);transition:opacity .6s ease}
+.soie__cadre>span{position:absolute;inset:2.4% 1.5% 2.2%;background:linear-gradient(color-mix(in srgb,var(--ton) 45%,#fff),var(--ton));clip-path:url(#soie-vague)}
+.soie__cadre img{display:block;width:100%;height:100%;object-fit:contain}
+.soie__carte:nth-child(1 of .soie__carte){--px:19cqw;--py:35cqh;--pr:-7deg;--lx:3cqw;--ly:27cqh}
+.soie__carte:nth-child(2 of .soie__carte){--px:81cqw;--py:33cqh;--pr:6deg;--lx:97cqw;--ly:25cqh;--cote:-1}
+.soie__carte:nth-child(3 of .soie__carte){--px:22cqw;--py:78cqh;--pr:5deg;--lx:4cqw;--ly:82cqh}
+.soie__carte:nth-child(4 of .soie__carte){--px:78cqw;--py:79cqh;--pr:-6deg;--lx:96cqw;--ly:84cqh;--cote:-1}
+.soie__carte.est-posee{--x:var(--px);--y:var(--py);--r:var(--pr);--e:calc(25*var(--unite))}
+.est-devant .soie__carte.est-posee{--x:var(--lx);--y:var(--ly);--e:calc(20*var(--unite))}
+.est-devant .soie__carte.est-posee .soie__cadre{opacity:.4}
+.soie__carte.est-ouverte{z-index:2;--x:50cqw;--y:45cqh;--r:0deg;--e:calc(62/92)}
+
+/* La main : --main sa taille (1 : accordée à une petite carte), retournée pour tenir le coin du haut ; à droite, la même en miroir */
+.soie__carte i{--main:1;position:absolute;left:0;bottom:calc(100% - 46.4%*var(--main));width:100%;pointer-events:none;visibility:hidden;scale:var(--cote) 1;transition:visibility 0s .7s}
+.soie__carte i>img{display:block;width:calc(132.8%*var(--main));margin-left:calc(-95.4%*var(--main));scale:1 -1;translate:-120% -45%;transition:translate .7s cubic-bezier(.5,0,.6,1)}
+.soie__carte .dessous{margin:0 0 -2.5%}   /* le gant continue derrière le coin rond de la carte */
+.soie__carte.tient i{visibility:visible;transition:none}
+.soie__carte.tient i>img{translate:0 0;transition:translate .5s cubic-bezier(.2,.7,.2,1)}
+.soie__carte.est-ouverte i{--main:.62}
+
+.soie__pied{position:absolute;z-index:3;inset:auto 0 0;height:23cqh;display:grid;justify-items:center;align-content:center;gap:16px;padding:0 var(--marge);text-align:center;opacity:0;translate:0 20px;transition:opacity .5s ease,translate .7s cubic-bezier(.2,.7,.2,1)}
+.soie__pied::before{content:"";position:absolute;z-index:-1;inset:0 max(0px,50% - 420px);background:radial-gradient(closest-side,color-mix(in srgb,var(--abysse) 88%,transparent),transparent)}   /* la nuit s'épaissit derrière les mots */
+.est-devant .soie__pied{opacity:1;translate:0 0;transition-delay:.4s}
+.soie__projets{display:grid}
+.soie__projets>div{grid-area:1/1;opacity:0;translate:0 10px;transition:opacity .35s ease,translate .5s cubic-bezier(.2,.7,.2,1)}
+.soie__projets>.est-vu{opacity:1;translate:0 0;transition-delay:.3s}
+.soie__projets h3{font-size:clamp(23px,2.2cqw,31px)}
+.soie__projets p{margin-top:5px;color:var(--ecume)}
+.soie__commandes{display:flex;align-items:center;gap:12px}
+.soie__commandes .rond{background:#fff;color:var(--encre)}
+
+@container (max-aspect-ratio:1/1){
+  .soie__mots{width:84cqw}
+  .soie__carte{--large:88cqw;--unite:calc(1/88)}
+  .soie__carte.est-posee{--e:calc(43*var(--unite))}
+  .est-devant .soie__carte.est-posee{--e:calc(38*var(--unite))}
+  .soie__carte.est-ouverte{--y:40cqh;--e:1}
+  .soie__carte:nth-child(1 of .soie__carte){--px:28cqw;--py:20cqh;--ly:13cqh}
+  .soie__carte:nth-child(2 of .soie__carte){--px:73cqw;--py:30cqh;--ly:15cqh}
+  .soie__carte:nth-child(3 of .soie__carte){--px:27cqw;--py:71cqh;--ly:91cqh}
+  .soie__carte:nth-child(4 of .soie__carte){--px:72cqw;--py:81cqh;--ly:93cqh}
+  .soie__pied{height:40cqh;align-content:start}
+}
+@media (prefers-reduced-motion:reduce){.soie *{transition:none!important}}

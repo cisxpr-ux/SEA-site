@@ -1,0 +1,66 @@
+/* Le bandeau cadeau */
+.bandeau{position:fixed;inset:0 0 auto;z-index:40;height:45px;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 52px;background:var(--ecume);font-size:15px;font-weight:500;transition:transform .6s var(--glisse),visibility .6s}
+.bandeau p{display:flex;align-items:center;gap:10px}
+.puce-cta{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 13px;border-radius:14px;background:var(--encre);color:#fff;font-size:var(--petit);font-weight:var(--emphase,600);white-space:nowrap;position:relative}
+.puce-cta::after{content:"";position:absolute;inset:-8px}
+.puce-cta .icone{width:14px;height:14px}
+.bandeau .rond{position:absolute;right:8px;width:32px;height:32px}
+.bandeau .rond::after{content:"";position:absolute;width:44px;height:44px}
+/* La barre flottante : une capsule de verre à fin liseré. Le logo, des petits liens, une pastille qui glisse sur la section en cours (ou sous la souris), le contact.
+   Sur la première scène elle est claire ; plus bas, elle devient sombre, et l'anneau du logo dit la part de page lue. Sa largeur suit ce qu'elle contient. */
+.barre{--h:40px;position:fixed;z-index:41;top:57px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:6px;padding:5px;border:1px solid color-mix(in srgb,var(--encre) 9%,transparent);border-radius:999px;background:rgb(255 255 255/.7);color:var(--encre);font-size:13px;font-weight:500;letter-spacing:-.005em;white-space:nowrap;backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);transition:top .7s var(--glisse),background .45s,border-color .45s,color .45s}
+.barre__logo{position:relative;display:grid;place-items:center;flex:none;width:var(--h);height:var(--h);border-radius:50%}
+.barre__logo::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--encre);transition:background .45s}
+.barre__logo .icone{position:relative;width:18px;height:18px;color:#fff}
+.barre__embleme{position:relative;width:26px;height:26px;object-fit:contain}
+.barre__embleme+.icone{display:none}
+.barre .barre__logo:has(.barre__embleme)::before{background:#fff}
+.barre__anneau{position:absolute;inset:0;rotate:-90deg;fill:none;stroke-width:2;stroke-linecap:round;stroke:var(--clair);stroke-dasharray:var(--part,0) 100;opacity:0;transition:opacity .45s}
+.barre__liens{position:relative;display:flex}
+.barre__liens a{position:relative;display:grid;place-items:center;height:var(--h);padding:0 15px;border-radius:999px;transition:color .3s}
+.barre__glisse{position:absolute;top:0;left:0;width:var(--l,0);height:100%;translate:var(--x,0) 0;border-radius:999px;background:#fff;opacity:0;transition:translate .55s var(--glisse),width .55s var(--glisse),opacity .3s}
+.barre__liens.vise .barre__glisse{opacity:1}
+.barre__liens a.est-vise{color:var(--encre)}
+.barre__nom{display:none;align-items:center;gap:5px;height:var(--h);padding:0 10px 0 6px}
+.barre__nom .icone{width:14px;height:14px;transition:rotate .4s var(--glisse)}
+.barre__cadeau{display:grid;place-items:center;flex:none;width:0;height:var(--h);margin-left:-6px;border-radius:50%;background:var(--ecume);color:var(--encre);opacity:0;visibility:hidden;overflow:hidden;transition:width .6s var(--glisse),margin .6s var(--glisse),opacity .3s,visibility .6s}
+.barre__cadeau .icone{width:17px;height:17px}
+.barre__contact{height:var(--h);padding:0 18px;border-radius:999px;background:var(--encre);color:#fff;font-size:inherit;font-weight:var(--emphase,600);transition:background .45s,color .45s}
+.range .bandeau{transform:translateY(-100%);visibility:hidden}
+.range .barre{top:14px}
+.range .barre__cadeau{width:var(--h);margin-left:0;opacity:1;visibility:visible}
+.sombre .barre{border-color:rgb(255 255 255/.14);background:color-mix(in srgb,var(--encre) 82%,transparent);color:rgb(255 255 255/.8)}
+.sombre .barre__logo::before{background:rgb(255 255 255/.14)}
+.sombre .barre__anneau{opacity:1}
+.sombre .barre__contact{background:rgb(255 255 255/.14)}
+@media (hover:hover){
+  .barre__contact:hover,.sombre .barre__contact:hover{background:var(--accent);color:#fff}
+}
+/* Sur téléphone, le nom de la section en cours ouvre le menu, une carte de verre sous la barre */
+.menu{position:fixed;z-index:40;top:118px;left:50%;width:min(260px,calc(100vw - 32px));translate:-50% 0;display:grid;padding:6px;border:1px solid rgb(255 255 255/.14);border-radius:24px;background:color-mix(in srgb,var(--encre) 88%,transparent);color:#fff;font-size:14px;font-weight:500;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);opacity:0;visibility:hidden;transform:translateY(-10px) scale(.97);transform-origin:50% 0;transition:opacity .3s,transform .5s var(--glisse),visibility .5s}
+.menu a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:18px;transition:background .25s}
+.menu a:hover{background:rgb(255 255 255/.12)}
+.range .menu{top:76px}
+.deplie .menu{opacity:1;visibility:visible;transform:none}
+.deplie .barre__nom .icone{rotate:180deg}
+
+/* L'étiquette WhatsApp : arrondie à gauche, collée au bord à droite, où deux angles inversés la fondent dans l'écran */
+.languette{position:fixed;z-index:30;right:0;bottom:44px;width:66px;height:62px;border-radius:var(--rayon) 0 0 var(--rayon);background:var(--appel);color:#fff;transform:translateX(110%);visibility:hidden;transition:transform .6s var(--ressort),visibility .6s}
+.languette::before,.languette::after{content:"";position:absolute;right:0;width:var(--rayon);height:var(--rayon)}
+.languette::before{bottom:100%;background:radial-gradient(circle at 0 0,transparent calc(var(--rayon) - .5px),var(--appel) var(--rayon))}
+.languette::after{top:100%;background:radial-gradient(circle at 0 100%,transparent calc(var(--rayon) - .5px),var(--appel) var(--rayon))}
+.languette .case{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.languette svg{position:absolute;left:18px;top:15px;width:32px;height:32px;fill:currentColor;transition:transform .34s cubic-bezier(.6,0,.2,1)}
+.languette svg:last-child{transform:translateX(-70px)}
+.sombre:not(.fin,.sans-appel) .languette{transform:none;visibility:visible}
+@media (hover:hover){
+  .languette:hover svg{transform:translateX(70px)}
+  .languette:hover svg:last-child{transform:none}
+}
+
+@media (max-width:700px){
+  .bandeau{justify-content:flex-start;padding:0 50px 0 14px;gap:10px;font-size:13px;line-height:1.2}
+  .bandeau p{flex:1}
+  .barre__liens{display:none}
+  .barre__nom{display:flex}
+}

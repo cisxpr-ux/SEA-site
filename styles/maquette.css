@@ -1,0 +1,39 @@
+/* La demande de maquette */
+.maquette{width:100vw;height:100dvh;max-width:none;max-height:none;background:linear-gradient(var(--brume),#fff 300px);overflow-y:auto;scrollbar-width:none;transform:translateY(40px)}
+.maquette>div{width:min(660px,100%);margin:auto;padding:18px 20px 60px}
+.maquette header{display:flex;align-items:center;justify-content:space-between}
+.maquette .marque{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--encre);color:#fff}
+.maquette .bouton.clair{min-height:44px;padding:0 18px;background:#fff;font-size:15px}
+.maquette header .icone{flex:none}
+.avance{height:4px;margin-top:16px;border-radius:2px;background:var(--ecume);overflow:hidden}
+.avance i{display:block;height:100%;width:0;border-radius:2px;background:var(--accent);transition:width .7s var(--glisse)}
+.maquette-corps{padding-top:26px}
+.maquette-corps>*{animation:monte .55s var(--glisse)}
+.couverture{height:190px;border-radius:24px;background:var(--ecume) url(../images/ile-serveur.webp) 50% 50%/auto 86% no-repeat}
+.maquette h2{margin:26px 0 14px;font-size:clamp(31px,4.4vw,46px)}
+.maquette h2+p{color:var(--encre-douce)}
+.maquette h3{margin:26px 0 18px;font-size:clamp(27px,3.4vw,36px)}
+.reponses{display:grid;gap:8px}
+.reponses button{display:flex;align-items:center;gap:16px;min-height:70px;padding:12px 18px;border-radius:18px;background:var(--gris);line-height:1.35;transition:background .3s,scale .5s var(--glisse)}
+.reponses button:hover{background:var(--brume)}
+.reponses .icone{width:40px;height:40px;padding:11px;border-radius:50%;background:#fff;color:var(--accent)}
+.reponses span{flex:1}
+.reponses b{display:block;font-weight:var(--emphase,600)}
+.reponses span i{font-size:15px;color:var(--encre-douce)}
+.reponses u{width:22px;height:22px;border-radius:50%;border:2px solid var(--lagon);transition:border .25s}
+.reponses [aria-checked=true]{background:var(--ecume)}
+.reponses [aria-checked=true] u{border:7px solid var(--accent)}
+.coordonnees{display:grid;gap:10px}
+.coordonnees label{display:block;padding:10px 20px 2px;border-radius:18px;background:var(--gris);font-size:var(--petit);color:var(--encre-douce)}
+.coordonnees input{height:40px;color:var(--encre)}
+.coordonnees input:focus-visible{outline:none}
+.coordonnees label:focus-within{background:var(--ecume)}
+.coordonnees div{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+
+@starting-style{
+  .maquette[open]{transform:translateY(40px)}
+}
+
+@media (max-width:600px){
+  .couverture{height:130px}
+}

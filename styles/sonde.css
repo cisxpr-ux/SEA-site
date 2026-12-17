@@ -1,0 +1,14 @@
+/* Le héros plein écran : les images l'une sur l'autre, une seule montrée ; la toile de la sonde par-dessus, sans jamais prendre un clic */
+.sonde{position:relative;display:grid;place-items:center;height:100svh;min-height:520px;overflow:hidden;background:var(--abysse);isolation:isolate;touch-action:pan-y;user-select:none}
+.sonde__images{position:absolute;inset:0}
+.sonde__images img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.sonde__images img.montree{visibility:visible}
+.sonde__toile{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
+.sonde h1{position:relative;z-index:2;align-self:end;max-width:min(15em,88vw);margin:0 0 clamp(28px,6vh,64px);color:#fff;text-align:center;pointer-events:none}
+/* Les deux bords : de vrais boutons, larges comme la zone où la bulle devient un chevron. Leur dessin ne paraît qu'au clavier, au doigt ou sans la toile */
+.sonde__bord{position:absolute;z-index:3;top:0;bottom:0;left:0;display:grid;place-items:center;width:clamp(64px,16vw,240px);color:#fff;background:none;border:0;cursor:pointer}
+.sonde__bord[data-vers="1"]{left:auto;right:0}
+.sonde__bord svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.sonde:not(.vit) .sonde__bord svg,.sonde__bord:focus-visible svg{opacity:1}
+.sonde__bord:focus{outline:0}
+@media (hover:none){.sonde__bord svg{opacity:.9}}

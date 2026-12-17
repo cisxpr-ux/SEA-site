@@ -1,0 +1,18 @@
+/* La fenêtre d'écriture */
+.lettre{width:min(600px,calc(100vw - 28px));max-height:calc(100dvh - 28px);border-radius:24px;overflow-y:auto;transform:translateY(30px)}
+.lettre header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 24px;background:var(--ecume)}
+.lettre header h2{font-size:22px}
+.lettre label,.vers{display:flex;align-items:center;gap:12px;min-height:54px;margin:0 24px;border-bottom:1px solid var(--trait)}
+.lettre label span,.vers span{width:52px;color:var(--encre-douce);font-size:16px}
+.vers b{font-weight:500}
+.lettre input,.lettre textarea,.maquette input{width:100%;border:0;background:none;font-size:var(--corps);caret-color:var(--accent)}
+.lettre input{height:52px}
+.lettre textarea{display:block;width:calc(100% - 48px);margin:18px 24px;resize:none;line-height:1.5}
+::placeholder{color:#667a80;opacity:1}
+.lettre input:focus-visible,.lettre textarea:focus-visible{outline:none}
+.lettre label:focus-within{border-color:var(--accent)}
+.lettre footer{display:flex;justify-content:space-between;padding:0 24px 24px}
+
+@starting-style{
+  .lettre[open]{transform:translateY(30px)}
+}

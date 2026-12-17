@@ -1,0 +1,12 @@
+.monte{display:inline-block;vertical-align:bottom;overflow:hidden}
+.monte__mot{display:block;position:relative;transition:translate .45s cubic-bezier(.32,.72,0,1)}
+.monte__mot>span{position:absolute;inset:100% 0 auto}
+.monte-appel{position:relative;display:grid;place-items:center;width:fit-content;margin:var(--appel-marge) auto;padding:var(--appel-air);border-radius:var(--rayon);color:var(--fond);background:var(--encre)}
+.monte-appel>[aria-hidden]{position:absolute;top:0;translate:0 -50%;width:var(--appel-case);aspect-ratio:1;overflow:hidden;background:var(--accent);outline:var(--appel-contour) solid var(--fond);border-radius:var(--case-rayon)}
+.monte-appel svg{position:absolute;inset:0;margin:auto;transition:translate .45s cubic-bezier(.32,.72,0,1)}
+.monte-appel svg+svg{translate:-200% 0}
+@media(prefers-reduced-motion:no-preference){
+  :is(a,button):is(:hover,:focus-visible):not(:disabled) .monte__mot{translate:0 -100%}
+  .monte-appel:is(:hover,:focus-visible) svg:first-child{translate:200% 0}
+  .monte-appel:is(:hover,:focus-visible) svg+svg{translate:0}
+}
