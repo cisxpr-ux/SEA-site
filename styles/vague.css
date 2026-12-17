@@ -1,0 +1,5 @@
+/* Une vague de matière, à cheval sur la couture de deux scènes ; elle ne prend pas de place. piece.js donne sa force (--force, 0 à 1) et son glissement (--part) d'après le défilement */
+.vague{position:relative;z-index:4;height:0;pointer-events:none}
+.vague img{position:absolute;left:-9%;width:118%;max-width:none;min-width:980px;height:auto;translate:calc((var(--part,0) - .5)*-7%) -50%;scale:1 var(--force,0);visibility:hidden}
+.vague.passe img{visibility:visible}
+@media (prefers-reduced-motion:reduce){.vague{display:none}}

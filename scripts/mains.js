@@ -17,5 +17,7 @@
   if (sonde && matieres.length) { marquer(0); sonde.addEventListener('sonde:change', ({ detail }) => marquer(detail)); }
   matieres.forEach((b, i) => ['pointerenter', 'focus'].forEach(e => b.addEventListener(e, () => sonde.dispatchEvent(new CustomEvent('sonde:prevoir', { detail: i })))));
   matieres.forEach((b, i) => b.addEventListener('click', () => { if (b.getAttribute('aria-pressed') !== 'true') b.setAttribute('aria-busy', true); const r = b.getBoundingClientRect(); sonde.dispatchEvent(new CustomEvent('sonde:aller', { detail: { rang: i, x: r.left + r.width / 2, y: r.top + r.height / 2 } })); }));
-  aLEcran(zone, vu => vu && zone.classList.add('est-jouee'), .45);
+  // La scène attend que l'arrivée (pièce arrivee) dévoile la page, s'il y en a une
+  const jouer = () => aLEcran(zone, vu => vu && zone.classList.add('est-jouee'), .45);
+  if (document.querySelector('.arrivee')) addEventListener('site:devoile', jouer, { once: true }); else jouer();
 }

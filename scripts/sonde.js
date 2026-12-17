@@ -8,7 +8,10 @@
   'use strict';
   const zone = document.querySelector('.sonde'), toile = zone.querySelector('.sonde__toile'), plume = toile.getContext('2d');
   const images = [...zone.querySelectorAll('.sonde__images img')], bords = [...zone.querySelectorAll('.sonde__bord')];
-  const { signes = '01SEA~<>{}[]/=+*:;' } = (typeof CONTENU === 'object' && CONTENU.sonde) || {};
+  const { signes = '01SEA~<>{}[]/=+*:;', lettres } = (typeof CONTENU === 'object' && CONTENU.sonde) || {};
+  // Le nom peut être fait de vraies photos, une par lettre (lettres : leurs adresses) : des ballons qui se gonflent là où les signes se rassemblent. Elles descendent quand la bulle se montre
+  let photosNom = null;
+  const gonfler = () => { if (lettres && ! photosNom) photosNom = lettres.map(a => Object.assign(new Image(), { src: a })); };
   const jeton = nom => getComputedStyle(zone).getPropertyValue('--' + nom).trim();
   let ici = 0;
   images[0].classList.add('montree');
@@ -148,7 +151,13 @@
         plume.fillText(signes[Math.floor(bruit(i, Math.floor(maintenant / 110 + g.hasard * 9)) * signes.length)], x, y);
       });
     }
-    if (fait > .8) {                                             // les lettres pleines ; puis leur trait s'efface par son début et se redessine, sans fin
+    if (photosNom?.every(p => p.complete && p.naturalWidth) && 'vient' === etat && fait > .55) {
+      photosNom.forEach((p, i) => {
+        const k = Math.max(0, Math.min(1.6, (age / VENUE - .55 - i * .12) / .55)), gonfle = k >= 1.6 ? 1 : 1 - Math.exp(-5.2 * k) * Math.cos(7.5 * k), h = large * .5 * gonfle, l = h * p.naturalWidth / p.naturalHeight, t = maintenant / 1000;
+        if (k <= 0) return;
+        plume.save(); plume.globalAlpha = Math.min(1, k * 6); plume.translate(tete.x + (i - 1) * large * .345, tete.y + Math.sin(t * 1.5 + i * 1.1) * large * .018); plume.rotate(Math.sin(t * 1.1 + i * 1.7) * .05 + (i - 1) * .05); plume.drawImage(p, -l / 2, -h / 2, l, h); plume.restore();
+      });
+    } else if (! lettres && fait > .8) {                                             // les lettres pleines ; puis leur trait s'efface par son début et se redessine, sans fin
       const tour = ((Math.max(0, age - VENUE) / TRACE) + .5) % 1;
       plume.globalAlpha = (fait - .8) / .2;
       Object.assign(plume, { lineWidth: large * 8 / 208, lineCap: 'round', lineJoin: 'round' });
@@ -321,7 +330,7 @@
     const boite = zone.getBoundingClientRect();
     souris.x = e.clientX - boite.left; souris.y = e.clientY - boite.top;
     if (! souris.la) gouttes.forEach(g => Object.assign(g, { x: souris.x, y: souris.y, vx: 0, vy: 0 }));
-    souris.la = true;
+    souris.la = true; gonfler();
   };
   const partir = () => { souris.la = souris.tenu = false; };
   zone.addEventListener('pointermove', suivre);
@@ -339,7 +348,7 @@
       cancelAnimationFrame(image);
       if (! oui) return;
       avant = performance.now();
-      if (! vu++) ouverte = { arrivee: true, x: L / 2, y: H / 2, debut: avant + 700, duree: OUVERTURE };   // SEA se montre un instant, puis se retire
+      if (! vu++ && ! document.querySelector('.arrivee')) ouverte = { arrivee: true, x: L / 2, y: H / 2, debut: avant + 700, duree: OUVERTURE };   // SEA se montre un instant, puis se retire ; si la page a son arrivée (pièce arrivee), c'est elle qui dévoile
       image = requestAnimationFrame(dessiner);
     }, .05);
   });

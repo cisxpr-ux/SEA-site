@@ -5,7 +5,12 @@ const REGLAGES = {
 };
 const CONTENU = {
   "sonde": {
-    "signes": "01SEA~<>{}[]/=+*:;"
+    "signes": "01SEA~<>{}[]/=+*:;",
+    "lettres": [
+      "images/lettre-s.webp",
+      "images/lettre-e.webp",
+      "images/lettre-a.webp"
+    ]
   },
   "tour": {
     "mondes": [
@@ -42,10 +47,10 @@ const CONTENU = {
         "eau": "images/serveur-eau.webp",
         "courant": "images/serveur-courant.webp",
         "cadre": [
-          708,
-          152,
-          804,
-          744
+          764,
+          176,
+          608,
+          548
         ]
       },
       {
@@ -53,10 +58,10 @@ const CONTENU = {
         "eau": "images/serveur-debout-eau.webp",
         "courant": "images/serveur-debout-courant.webp",
         "cadre": [
-          320,
-          464,
-          740,
-          688
+          360,
+          484,
+          620,
+          568
         ]
       },
       {
@@ -64,10 +69,10 @@ const CONTENU = {
         "eau": "images/serveur-nacre-eau.webp",
         "courant": "images/serveur-nacre-courant.webp",
         "cadre": [
-          720,
-          112,
-          568,
-          592
+          776,
+          184,
+          452,
+          476
         ]
       },
       {
@@ -75,10 +80,10 @@ const CONTENU = {
         "eau": "images/serveur-nacre-debout-eau.webp",
         "courant": "images/serveur-nacre-debout-courant.webp",
         "cadre": [
-          312,
-          440,
-          588,
-          612
+          316,
+          448,
+          568,
+          588
         ]
       },
       {
@@ -86,10 +91,10 @@ const CONTENU = {
         "eau": "images/serveur-chrome-eau.webp",
         "courant": "images/serveur-chrome-courant.webp",
         "cadre": [
-          704,
-          108,
-          588,
-          620
+          792,
+          236,
+          412,
+          428
         ]
       },
       {
@@ -97,10 +102,10 @@ const CONTENU = {
         "eau": "images/serveur-chrome-debout-eau.webp",
         "courant": "images/serveur-chrome-debout-courant.webp",
         "cadre": [
-          328,
-          468,
-          536,
-          564
+          368,
+          492,
+          456,
+          476
         ]
       }
     ]
@@ -225,7 +230,6 @@ const LOURDES = {
       "ordinateur",
       "formes",
       "monde",
-      "matrice",
       "tour"
     ],
     "images": [
@@ -245,7 +249,6 @@ const LOURDES = {
   },
   "soie": {
     "scripts": [
-      "matrice",
       "soie"
     ],
     "images": [
@@ -265,15 +268,25 @@ const LOURDES = {
       "ballon"
     ],
     "images": [
+      "images/ballon/boucle-d.webp",
+      "images/ballon/boucle-g.webp",
+      "images/ballon/coeur-noeud.webp",
       "images/ballon/coeur.webp",
       "images/ballon/coffret-allume.webp",
+      "images/ballon/coffret-nu.webp",
+      "images/ballon/coffret-ouvert.webp",
       "images/ballon/coffret.webp",
       "images/ballon/cordelette-corail.webp",
       "images/ballon/cordelette-mer.webp",
       "images/ballon/cordelette-nacre.webp",
       "images/ballon/cordelette-or.webp",
+      "images/ballon/couvercle.webp",
       "images/ballon/etoile.webp",
+      "images/ballon/pan-d.webp",
+      "images/ballon/pan-g.webp",
       "images/ballon/rond.webp",
+      "images/ballon/ruban-a.webp",
+      "images/ballon/ruban-b.webp",
       "images/ballon/s-argent.webp",
       "images/ballon/s-mer.webp",
       "images/ballon/s-or.webp",

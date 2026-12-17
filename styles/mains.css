@@ -1,39 +1,41 @@
-/* Les mains : un écran, joué une fois. Quatre ordinateurs vus de dessus, collés en carré au milieu ; quatre mains arrivent de leur bord, se posent, puis tirent chacune le sien dans son coin.
-   Derrière eux, la pièce posée dans « dedans » se découvre (le serveur SEA et sa sonde) ; puis le titre et le bouton. Rien ne lui vole le curseur : seul le bouton le prend.
-   Chaque ordinateur a son départ (--x0, --y0) et son arrivée (--x1 en part de la largeur, --y1, --r) : le milieu de l'ordinateur. Une main est posée sur son ordinateur et voyage avec lui ;
-   --de dit d'où elle arrive. Les deux mains du bas tiennent l'ordinateur : leur image s'arrête à son bord, les doigts cachés derrière lui n'y sont pas */
+/* Les mains : un écran, joué une fois. Quatre mains gantées viennent chacune de son bord poser un ordinateur fermé dans son coin, en miroir : en haut à droite et en bas à gauche, ensemble ; puis les deux autres.
+   Posé, l'ordinateur s'assoit, et les mains du haut reculent. Derrière, la pièce posée dans « dedans » (le serveur SEA et sa sonde) ; puis le titre et le bouton. Rien ne vole le curseur : seuls les boutons le prennent.
+   Chaque ordinateur a sa place (--x1, en part de la largeur, --y1, --r : le milieu de l'ordinateur), d'où il arrive (--dx, --dy) et son moment (--quand). La main est posée sur lui et voyage avec lui ; --de dit où elle se
+   retire. Les deux mains du bas le tiennent : leur image s'arrête à son bord, les doigts cachés derrière lui n'y sont pas, alors elles restent */
 .mains{position:relative;overflow:hidden;background:var(--nuit-1)}
 .mains__scene{--large:29.1cqw;--fin:.86;position:absolute;z-index:2;inset:0;container-type:size;pointer-events:none}
-.mains__poste{position:absolute;left:0;top:0;width:var(--large);aspect-ratio:1.4545;translate:calc(var(--x0) - 50%) calc(var(--y0) - 50%);transition:translate 1.5s cubic-bezier(.62,.02,.18,1) .55s,rotate 1.5s cubic-bezier(.62,.02,.18,1) .55s,scale 1.5s cubic-bezier(.62,.02,.18,1) .55s}
+.mains__poste{position:absolute;left:0;top:0;width:var(--large);aspect-ratio:1.4545;translate:calc(var(--x1)*100cqw - 50% + var(--dx)) calc(var(--y1) - 50% + var(--dy));rotate:calc(var(--r,0deg)*2.4);scale:calc(var(--fin)*1.14);transition:translate 1.15s cubic-bezier(.16,.84,.3,1) var(--quand),rotate 1.15s cubic-bezier(.16,.84,.3,1) var(--quand),scale .5s cubic-bezier(.4,0,.3,1) calc(var(--quand) + .72s)}
 .mains__poste>img{position:relative;display:block;width:116%;margin:-8%}   /* l'image porte son ombre dans 8 % d'air (cartes.mjs) */
 .est-jouee .mains__poste{translate:calc(var(--x1)*100cqw - 50%) calc(var(--y1) - 50%);rotate:var(--r,0deg);scale:var(--fin)}
-.rose{--x0:calc(50cqw - var(--large)/2);--y0:calc(50cqh - var(--large)/2.909);--x1:.185;--y1:24cqh;--r:-5deg;--de:0 -110%}
-.jaune{--x0:calc(50cqw + var(--large)/2);--y0:calc(50cqh - var(--large)/2.909);--x1:.815;--y1:25cqh;--r:4deg;--de:130% 0}
-.indigo{--x0:calc(50cqw - var(--large)/2);--y0:calc(50cqh + var(--large)/2.909);--x1:.1775;--y1:82cqh;--r:-3.5deg;--de:-120% 0}
-.argent{--x0:calc(50cqw + var(--large)/2);--y0:calc(50cqh + var(--large)/2.909);--x1:.835;--y1:81cqh;--r:3deg;--de:0 130%}
+.jaune{--x1:.815;--y1:25cqh;--r:4deg;--dx:58cqw;--dy:-26cqh;--quand:.25s;--de:16% -5%}
+.indigo{--x1:.1775;--y1:82cqh;--r:-3.5deg;--dx:-58cqw;--dy:26cqh;--quand:.25s;--de:0 0}
+.rose{--x1:.185;--y1:24cqh;--r:-5deg;--dx:-26cqw;--dy:-72cqh;--quand:1.15s;--de:-3% -14%}
+.argent{--x1:.835;--y1:81cqh;--r:3deg;--dx:26cqw;--dy:72cqh;--quand:1.15s;--de:0 0}
 .mains__poste i{position:absolute;display:block;pointer-events:none}
 .rose i{left:34.7%;bottom:53%;width:36%}
 .jaune i{left:67%;top:26%;width:126%}
 .indigo i{left:-95.4%;top:58.8%;width:132.8%}
-.indigo .dessous{margin:-4% 0 0 4%;opacity:0;transition:opacity .1s .5s}   /* une fois la main posée, le gant continue derrière le coin rond de l'ordinateur */
-.est-jouee .indigo .dessous{opacity:1}
+.indigo .dessous{margin:-4% 0 0 4%}   /* le gant continue derrière le coin rond de l'ordinateur */
 .argent i{left:19.1%;top:70.2%;width:42%}
-.mains__poste i>img{display:block;width:100%;translate:var(--de);transition:translate .62s cubic-bezier(.2,.7,.2,1)}
-.est-jouee .mains__poste i>img{translate:0 0}
-/* Le titre : un cadre de sélection, comme dans un logiciel de dessin ; un trait s'étire, le cadre s'ouvre, ses poignées paraissent, puis les lettres tombent une à une (piece.js, --n) */
+.mains__poste i>img{display:block;width:100%;transition:translate .9s cubic-bezier(.4,0,.2,1) calc(var(--quand) + 1.25s)}
+.est-jouee .mains__poste i>img{translate:var(--de)}
+/* Le décor descend d'une hauteur de bandeau tant qu'il est là : le cube reste au milieu, entre le menu et le titre */
+.mains .sonde__images{translate:0 45px;transition:translate .6s var(--glisse)}
+.range .mains .sonde__images{translate:0 0}
+/* Le titre : un cadre fin aux coins doux, qui s'ouvre d'un trait ; quatre poignées arrondies, posées en miroir d'un coin à l'autre, jamais l'une au-dessus de l'autre ; puis les lettres tombent une à une (piece.js, --n) */
+.mains{--titre-haut:54.5svh;--titre-corps:min(4.2vw,64px);--sous:calc(var(--titre-haut) + var(--titre-corps)*1.9 + 34px)}
 .mains__titre,.mains__appel{position:absolute;z-index:3;left:50%;translate:-50% 0}
-.mains__titre{--poignee:9px;top:53.5svh;width:max-content;padding:.04em .5em .2em;color:#fff;font-size:min(4.2vw,64px);white-space:nowrap;line-height:1.26;text-align:center;pointer-events:none}
-.mains__titre::before,.mains__titre::after{content:"";position:absolute;inset:0;scale:0 .01;transition:scale .5s var(--glisse) 2s,opacity .3s}
-.mains__titre::before{background:rgb(255 255 255/.1);border:1.5px solid #fff}
-.mains__titre::after{inset:calc(var(--poignee)/-2);scale:1;opacity:0;transition:opacity .3s 2.7s;--p:linear-gradient(#fff,#fff);background:var(--p) 0 0,var(--p) 50% 0,var(--p) 100% 0,var(--p) 0 100%,var(--p) 50% 100%,var(--p) 100% 100%;background-size:var(--poignee) var(--poignee);background-repeat:no-repeat}
-.est-jouee .mains__titre::before{scale:1;transition:scale .55s var(--glisse) 2.1s}
-.est-jouee .mains__titre::after{opacity:1}
+.mains__titre{top:var(--titre-haut);width:max-content;padding:.26em .7em .38em;color:#fff;font-size:var(--titre-corps);white-space:nowrap;line-height:1.26;text-align:center;pointer-events:none}
+.mains__titre::before{content:"";position:absolute;inset:0;border:1.5px solid rgb(255 255 255/.9);border-radius:14px;background:rgb(255 255 255/.12);scale:0 .01;transition:scale .5s var(--glisse)}
+.est-jouee .mains__titre::before{scale:1;transition:scale .6s var(--glisse) 2.1s}
+.mains__titre>i{position:absolute;top:var(--y);left:var(--x);width:12px;height:12px;margin:-6px;border-radius:4px;background:#fff;scale:0;transition:scale .4s var(--ressort)}
+.est-jouee .mains__titre>i{scale:1;transition-delay:calc(2.6s + var(--n)*.07s)}
 .mains__titre b{display:inline-block;font-weight:inherit;opacity:0;translate:0 -.7em;rotate:-8deg;transition:opacity .25s ease,translate .6s var(--ressort),rotate .6s var(--ressort);transition-delay:calc(2.5s + var(--n)*34ms)}
 .est-jouee .mains__titre b{opacity:1;translate:0 0;rotate:0deg}
 .mains__titre span{color:var(--clair)}
-.mains__appel{top:calc(53.5svh + min(4.2vw,64px)*1.5 + 30px);opacity:0;translate:-50% 18px;transition:opacity .8s ease 3.2s,translate .9s cubic-bezier(.2,.7,.2,1) 3.2s}
+.mains__appel{top:var(--sous);opacity:0;translate:-50% 18px;transition:opacity .8s ease 3.2s,translate .9s cubic-bezier(.2,.7,.2,1) 3.2s}
 .est-jouee .mains__appel{opacity:1;translate:-50% 0}
-.mains__matiere{--haut:calc(53.5svh + min(4.2vw,64px)*1.5 + 108px);position:absolute;z-index:3;top:var(--haut);left:calc(50% + (var(--rang) - 1)*54px);width:44px;height:44px;translate:-50% 0;opacity:0;transition:opacity .6s ease calc(3.5s + var(--rang)*.08s)}
+.mains__matiere{position:absolute;z-index:3;top:calc(var(--sous) + 76px);left:calc(50% + (var(--rang) - 1)*54px);width:44px;height:44px;translate:-50% 0;opacity:0;transition:opacity .6s ease calc(3.5s + var(--rang)*.08s)}
 .mains__matiere::before{content:"";position:absolute;inset:7px;border-radius:10px;background:var(--ton);outline:2px solid transparent;outline-offset:3px;transition:scale .4s var(--ressort),outline-color .3s}
 .mains__matiere:hover::before{scale:1.14}
 .mains__matiere[aria-pressed=true]::before{outline-color:#fff}
@@ -44,9 +46,9 @@
 .mains__appel:hover .icone{translate:5px 0}
 @media (max-width:820px){
   .mains__scene{--large:40cqw;--fin:.95}
-  .mains__titre{top:55.5svh;font-size:6vw}
-  .mains__appel{top:calc(55.5svh + 9vw + 24px)}
-  .mains__matiere{--haut:calc(55.5svh + 9vw + 94px)}
+  .mains{--titre-haut:57.5svh;--titre-corps:5.7vw;--sous:calc(var(--titre-haut) + var(--titre-corps)*1.9 + 26px)}
+  .mains__titre>i{width:9px;height:9px;margin:-4.5px;border-radius:3px}
+  .mains__matiere{top:calc(var(--sous) + 68px)}
   .rose{--x1:.27;--y1:20cqh}.jaune{--x1:.75;--y1:22cqh}.indigo{--x1:.26;--y1:calc(100cqh - 100px)}.argent{--x1:.73;--y1:calc(100cqh - 92px)}
 }
 @media (prefers-reduced-motion:reduce){.mains *{transition:none!important}}

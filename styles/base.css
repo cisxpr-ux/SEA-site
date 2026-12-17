@@ -65,6 +65,7 @@ dialog[open]{opacity:1;transform:none}
 dialog::backdrop{background:color-mix(in srgb,var(--abysse) 50%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .4s,display .5s allow-discrete,overlay .5s allow-discrete}
 dialog[open]::backdrop{opacity:1}
 @starting-style{dialog[open],dialog[open]::backdrop{opacity:0}}
+dialog.s-etend{opacity:1;transform:none;transition:none}   /* la bulle l'amène (fenetres.js) */
 @keyframes monte{from{opacity:0;transform:translateY(12px)}}
 
 /* Les nappes de mer (houle.js) */

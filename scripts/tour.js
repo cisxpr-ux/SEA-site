@@ -22,13 +22,13 @@
   let lecture = false, lu = 0, main = 0;                                // la page du dernier écran : on la lit, de 0 à 1 ; jusqu'à quand la personne la mène
   let rideau = 0, ouverte = 0, part = 0, entree = 0;                    // la matrice, de 0 à 1 ; où l'on en est quand on entre dans l'écran, et depuis quand
 
-  const { L, EL, EH, ECRAN } = ORDINATEUR;                           // ses mesures (outils/3DWEB/moteurs/ordinateur.js)
+  const { L, EL, EH, ECRAN, RATIO } = ORDINATEUR;                         // ses mesures (outils/3DWEB/moteurs/ordinateur.js)
   const FOV = 28, LOIN = 12.4;
   const HAUT = 2.5, MILIEU = .86;                                       // l'ordinateur ouvert, vu de face : sa hauteur, et son milieu au-dessus du socle
 
   // --- Les mondes : les planètes de notre moteur (outils/mondes), vues de l'espace ; chacune se construit quand son écran en a besoin ---
   function monde(cle, finesse) {
-    const m = CONTENU.tour.planetes.mondes.find(x => x.cle === cle), c = m.ciel, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1.6, .1, 60), astre = new THREE.Group(), globe = new MONDES.Monde(m, { finesse });
+    const m = CONTENU.tour.planetes.mondes.find(x => x.cle === cle), c = m.ciel, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, RATIO, .1, 60), astre = new THREE.Group(), globe = new MONDES.Monde(m, { finesse });
     scene.background = ciel([c.haut, c.bas]); astre.scale.setScalar(.1); astre.add(globe.astre); scene.add(astre);
     scene.add(new THREE.HemisphereLight('#ffffff', c.sol, 1.5)); const soleil = new THREE.DirectionalLight(c.soleil, 2.7); soleil.position.set(4, 5, 6); scene.add(soleil);
     camera.position.set(0, .1, 5.3); camera.lookAt(0, 0, 0);
@@ -36,7 +36,7 @@
   }
   // --- Un projet à la place d'un monde : sa capture, qu'on parcourt doucement de haut en bas ; le dernier se parcourt à la main (lu) ---
   function capture({ image, coque }) {
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1.6, .1, 60), LOIN = 10, haut = 2 * LOIN * Math.tan(Math.PI / 12), large = haut * 1.6;
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, RATIO, .1, 60), LOIN = 10, haut = 2 * LOIN * Math.tan(Math.PI / 12), large = haut * RATIO;
     scene.background = new THREE.Color(coque);
     const page = new THREE.Mesh(new THREE.PlaneGeometry(large, haut), new THREE.MeshBasicMaterial({ toneMapped: false }));
     page.visible = false; scene.add(page); camera.position.z = LOIN;
@@ -51,7 +51,7 @@
   // --- La matrice : un rideau devant ce que montre le dernier écran ---
   function matrice({ scene, camera }) {
     const m = MATRICE.creer({ large: 1600, haut: 1000, pas: 20, couleurs: [jeton('abysse'), jeton('nuit-3'), jeton('mer'), jeton('clair'), '#ffffff'] }), carte = new THREE.CanvasTexture(m.toile); carte.colorSpace = THREE.SRGBColorSpace;
-    const haut = 2 * Math.tan(Math.PI / 12), toile = new THREE.Mesh(new THREE.PlaneGeometry(haut * 1.6, haut), new THREE.MeshBasicMaterial({ map: carte, transparent: true, toneMapped: false, depthTest: false }));
+    const haut = 2 * Math.tan(Math.PI / 12), toile = new THREE.Mesh(new THREE.PlaneGeometry(haut * RATIO, haut), new THREE.MeshBasicMaterial({ map: carte, transparent: true, toneMapped: false, depthTest: false }));
     toile.position.z = -1; toile.renderOrder = 9; camera.add(toile); scene.add(camera);
     return { ...m, baisser: (k, t) => { toile.visible = k > 0; toile.material.opacity = k; if (k) { m.dessiner(t); carte.needsUpdate = true; } } };
   }
@@ -73,7 +73,7 @@
     const pieces = ORDINATEUR.pieces();
     const postes = CHAPITRES.map((m, i) => {
       const o = ORDINATEUR.creer(m.coque, pieces, m.stickers && texture(m.stickers));
-      o.cible = new THREE.WebGLRenderTarget(1024, 640, { samples: 4, colorSpace: THREE.SRGBColorSpace }); o.verre.map = o.cible.texture; o.vu = false;
+      o.cible = new THREE.WebGLRenderTarget(1280, Math.round(1280 / RATIO), { samples: 4, colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 });   // réduit en douceur : le texte ne scintille pas quand la page défile o.verre.map = o.cible.texture; o.vu = false;
       Object.defineProperty(o, 'monde', { get: () => o.fait ||= m.image ? capture(m) : monde(m.cle, i === N - 1 ? .8 : .5) });
       scene.add(o.tout); return o;
     });
@@ -86,7 +86,7 @@
     gl.rendu.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.rendu.setSize(l, h, false);
     gl.camera.aspect = l / h; gl.camera.updateProjectionMatrix(); gl.etroit = l <= 820;
     // On entre dans le dernier écran : son image prend la taille de la page
-    const c = Math.min(2560, Math.max(l, h * 1.6) * gl.rendu.getPixelRatio()); gl.postes[N - 1].cible.setSize(Math.round(c), Math.round(c / 1.6));
+    const c = Math.min(2560, Math.max(l, h * RATIO) * gl.rendu.getPixelRatio()); gl.postes[N - 1].cible.setSize(Math.round(c), Math.round(c / RATIO));
   }
 
   // --- La pose de chaque ordinateur pour l'avance a (en chapitres) ---
@@ -128,14 +128,14 @@ const pose = Math.min(.62 * 2 * tan * LOIN / HAUT, .86 * 2 * tan * LOIN * large 
     rendu.toneMapping = THREE.NoToneMapping;
     if (der.plat >= .999) {                                              // dans le monde : plus d'ordinateur, la même vue, à la taille de la page
       const m = der.monde; m.vivre(t, lu); m.camera.aspect = camera.aspect;
-      m.camera.fov = camera.aspect > 1.6 ? 2 * Math.atan(Math.tan(Math.PI / 12) * 1.6 / camera.aspect) * 180 / Math.PI : 30; m.camera.updateProjectionMatrix();
+      m.camera.fov = camera.aspect > RATIO ? 2 * Math.atan(Math.tan(Math.PI / 12) * RATIO / camera.aspect) * 180 / Math.PI : 30; m.camera.updateProjectionMatrix();
       rendu.render(m.scene, m.camera); return;
     }
     let neuf = 0;                                                       // une planète neuve par image au plus : la page ne se fige pas
-    for (const o of postes) if ((o.actif || !o.vu) && (o.fait || !neuf++)) { const m = o.monde; m.vivre(t, o === der ? lu : undefined); m.camera.aspect = 1.6; m.camera.fov = 30; m.camera.updateProjectionMatrix(); rendu.setRenderTarget(o.cible); rendu.render(m.scene, m.camera); o.vu = true; }
+    for (const o of postes) if ((o.actif || !o.vu) && (o.fait || !neuf++)) { const m = o.monde; m.vivre(t, o === der ? lu : undefined); m.camera.aspect = RATIO; m.camera.fov = 30; m.camera.updateProjectionMatrix(); rendu.setRenderTarget(o.cible); rendu.render(m.scene, m.camera); o.vu = true; }
     rendu.setRenderTarget(null); rendu.toneMapping = THREE.NeutralToneMapping; rendu.render(scene, camera);
   }
-  // Entrer : l'écran vient à nous, puis la même matrice couvre la page ; la suite prend sa place derrière, et la matrice se retire en rond
+  // Entrer : l'écran vient à nous, puis la même matrice couvre la page ; la suite prend sa place derrière, et une bulle vivante s'ouvre dedans et l'amène (moteurs/extension.js)
   const DUREE = 1.2;
   porte.querySelector('a').addEventListener('click', ev => {
     if (!gl || CALME) return;
@@ -147,7 +147,7 @@ const pose = Math.min(.62 * 2 * tan * LOIN / HAUT, .86 * 2 * tan * LOIN * large 
     const { toile: voile, dessiner } = gl.matrice; voile.className = 'tour__voile'; document.body.append(voile); part = entree = 0;
     suite.scrollIntoView({ behavior: 'instant' });
     let vit = true; (function pluie(t) { if (vit) { dessiner(t / 1000); requestAnimationFrame(pluie); } })(performance.now());
-    voile.animate([{ clipPath: 'circle(75% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)' }], { duration: 1500, delay: 350, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished.then(() => { vit = false; voile.remove(); voile.getAnimations().forEach(x => x.cancel()); });
+    attendre(250).then(() => EXTENSION.percer(voile, { duree: 1500 })).then(() => { vit = false; voile.remove(); voile.style.clipPath = ''; });
   }
   // Aller : le trajet d'un chapitre à l'autre, joué d'un coup, doux au départ et à l'arrivée
   const aller = (a, duree) => new Promise(fini => { if (CALME || !gl) { la = a; lancer(); return fini(); } trajet = { de: la, a, duree, debut: performance.now(), fini }; lancer(); });

@@ -7,10 +7,11 @@
 // Qui s'en sert : outils/sites/pieces/tour, outils/sites/cartes.mjs.
 const ORDINATEUR = (() => {
   'use strict';
-  const L = 3.2, P = 2.2, EP = .088, H = 2.17, EC = .055, EL = 2.98, EH = EL / 1.6;   // largeur, profondeur et épaisseur du socle, hauteur et épaisseur du capot, l'écran
+  const L = 3.2, P = 2.2, EP = .088, H = 2.17, EC = .055, RATIO = 1.54, METAL = .058, NOIR = .034;   // largeur, profondeur et épaisseur du socle, hauteur et épaisseur du capot ; l'image de l'écran (largeur sur hauteur) ; autour d'elle, un filet noir, puis le bord de métal, franc, comme sur un MacBook Pro
+  const EL = L - 2 * (METAL + NOIR), EH = EL / RATIO;
   const AXE = { y: EP / 2 + EC / 2 - .06, z: -P / 2 + .03 }, RECUL = .06, BAS = -.03;    // l'axe, dans l'encoche ; le capot est derrière lui de RECUL, et descend sous lui de BAS
   const VERRE = EC / 2 + .003, ENCOCHE = [2.5, .07];                                   // l'écran, devant le milieu du capot ; l'encoche, large et profonde
-  const ECRAN = { y: AXE.y + BAS + H - .11 - EH / 2, z: AXE.z - RECUL + VERRE };         // le milieu de l'écran, capot droit (angle 90)
+  const ECRAN = { y: AXE.y + BAS + H - METAL - NOIR - EH / 2, z: AXE.z - RECUL + VERRE };         // le milieu de l'écran, capot droit (angle 90)
   const lerp = (a, b, e) => a + (b - a) * e;
   // Une silhouette, en points. Son bord de charnière est en haut, droit, aux coins ronds (r) ; les trois autres prennent la forme. encoche : un creux au milieu du bord de charnière ; envers : charnière en bas
   const contour = (l, h, r, forme = 'ronde', { encoche, envers } = {}) => {
@@ -81,9 +82,9 @@ const ORDINATEUR = (() => {
     const envers = { envers: true };
     const places = []; for (let r = 0; r < 5; r++) { const n = r === 4 ? 7 : 13, l = r === 4 ? [1, 1, 1, 5.6, 1, 1, 1] : Array(n).fill(1); let x = -1.29; const un = 2.58 / l.reduce((a, b) => a + b); l.forEach(w => { places.push([x + un * w / 2, -.36 + (r - 2) * .205, (un * w - .035) / .165]); x += un * w; }); }
     return {
-      base: plaque(L, P, .17, EP, .028, forme, { encoche: ENCOCHE }), capot: plaque(L, H, .17, EC, .02, forme, envers), dos: new THREE.PlaneGeometry(L, H), barrette: new THREE.CylinderGeometry(.034, .034, ENCOCHE[0] - .08, 20), bord: face(L - .05, H - .05, .15, forme, envers), ecran: face(EL, EH, .11), clavier: face(2.74, 1.14, .09),
-      touche: new THREE.BoxGeometry(.165, .012, .16), places, pave: face(1.12, .66, .07), noir: new THREE.MeshBasicMaterial({ color: '#0c0d10', toneMapped: false }), charbon: new THREE.MeshStandardMaterial({ color: '#15161a', roughness: .55, metalness: .3 }),
+      base: plaque(L, P, .17, EP, .028, forme, { encoche: ENCOCHE }), capot: plaque(L, H, .17, EC, .02, forme, envers), dos: new THREE.PlaneGeometry(L, H), barrette: new THREE.CylinderGeometry(.034, .034, ENCOCHE[0] - .08, 20), bord: face(L - 2 * METAL, H - 2 * METAL, .118, forme, envers), ecran: face(EL, EH, .088), clavier: face(2.74, 1.14, .09),
+      touche: new THREE.BoxGeometry(.165, .012, .16), places, pave: face(1.12, .66, .07), noir: new THREE.MeshBasicMaterial({ color: '#0c0d10', toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), charbon: new THREE.MeshStandardMaterial({ color: '#15161a', roughness: .55, metalness: .3 }),
     };
   }
-  return { L, P, EL, EH, ECRAN, plaque, face, pieces, creer };
+  return { L, P, EL, EH, RATIO, ECRAN, plaque, face, pieces, creer };
 })();

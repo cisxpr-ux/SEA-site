@@ -61,9 +61,11 @@
 }</script>
 <link rel="stylesheet" href="styles/theme.css">
 <link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/arrivee.css">
 <link rel="stylesheet" href="styles/barre.css">
 <link rel="stylesheet" href="styles/mains.css">
 <link rel="stylesheet" href="styles/sonde.css">
+<link rel="stylesheet" href="styles/vague.css">
 <link rel="stylesheet" href="styles/tour.css">
 <link rel="stylesheet" href="styles/soie.css">
 <link rel="stylesheet" href="styles/ballon.css">
@@ -100,7 +102,6 @@
   <symbol id="i-reglages" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/><path d="M9.5 2.5v3"/><path d="M5.5 6.5v3"/><path d="M11 10.5v3"/></symbol>
   <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
   <symbol id="i-oeil" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></symbol>
-  <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
   <symbol id="i-externe" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5L7.5 8.5M12 9.5v4H2.5V4h4"/></symbol>
   <symbol id="i-horloge" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
   <symbol id="i-retablir" viewBox="0 0 16 16"><path d="M10.5 3.5l3 3-3 3M13.5 6.5H6a3.5 3.5 0 0 0 0 7h2.5"/></symbol>
@@ -113,6 +114,9 @@
   <symbol id="i-s-sea" viewBox="0 0 16 16"><path stroke-width="3.6" d="M11.2 4.32C9.92 2.08 4.8 2.08 4.8 5.28C4.8 8.32 11.2 7.68 11.2 10.88C11.2 14.08 5.76 14.08 4.64 11.52"/></symbol>
 </svg>
 
+<!-- L'arrivée : une nuit, posée sur la page, que piece.js ouvre ; sans script, elle s'efface seule -->
+<div class="arrivee" aria-hidden="true"><canvas></canvas></div>
+
 <!-- Le bandeau cadeau : il se range dans la barre au défilement ou à la croix. -->
 <aside class="bandeau" aria-label="Cadeau">
   <p><svg class="icone" aria-hidden="true"><use href="#i-cadeau"/></svg><span>Cadeau : la maquette de ta page d'accueil, <b>offerte</b></span></p>
@@ -124,11 +128,12 @@
 <header class="barre">
   <a class="barre__logo" href="#haut" aria-label="Retour en haut"><img class="barre__embleme" src="images/embleme.webp" alt=""><svg class="icone" aria-hidden="true"><use href="#i-s-sea"/></svg></a>
   <nav class="barre__liens" aria-label="Sections"><i class="barre__glisse" aria-hidden="true"></i><a href="#mains">Accueil</a><a href="#tour">Projets</a><a href="#soie">L'autre dimension</a><a href="#ballon">Le cadeau</a></nav>
-  <button class="barre__nom" aria-expanded="false" aria-controls="menu"><span>Menu</span><svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
   <button class="barre__cadeau" data-ouvre="maquette" aria-label="Ouvrir le cadeau"><svg class="icone" aria-hidden="true"><use href="#i-cadeau"/></svg></button>
   <button class="barre__contact" data-ouvre="contact">Contact</button>
+  <button class="barre__burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
 </header>
-<nav class="menu" id="menu" aria-label="Menu"><a href="#mains">Accueil</a><a href="#tour">Projets</a><a href="#soie">L'autre dimension</a><a href="#ballon">Le cadeau</a></nav>
+<!-- Le menu du téléphone : un papier froissé en boule tombe du bouton, s'ouvre comme un origami, et porte les liens -->
+<nav class="menu" id="menu" aria-label="Menu" inert><img class="menu__boule" data-src="images/barre/papier-boule.webp" alt=""><img class="menu__mi" data-src="images/barre/papier-mi.webp" alt=""><div class="menu__feuille"><img data-src="images/barre/papier-ouvert.webp" alt=""><a href="#mains" style="--n:0">Accueil</a><a href="#tour" style="--n:1">Projets</a><a href="#soie" style="--n:2">L'autre dimension</a><a href="#ballon" style="--n:3">Le cadeau</a></div></nav>
 
 <!-- L'étiquette WhatsApp, collée au bord droit de l'écran -->
 <button class="languette" data-ouvre="appel" aria-label="Réserver un appel"><span class="case" aria-hidden="true"><svg><use href="#i-whatsapp"/></svg><svg><use href="#i-whatsapp"/></svg></span></button>
@@ -153,12 +158,14 @@
     <div class="mains__poste indigo"><i class="dessous"><img src="images/mains/gant-gauche.webp" alt=""></i><img src="images/capots/cab.webp" alt=""><i><img src="images/mains/gant-gauche.webp" alt=""></i></div>
     <div class="mains__poste argent"><img src="images/capots/wokp.webp" alt=""><i><img src="images/mains/gant-bas.webp" alt=""></i></div>
   </div>
-  <h1 class="mains__titre" data-module="titre">Un coup de foudre au premier <span>site</span></h1>
+  <h1 class="mains__titre" data-module="titre">Un coup de foudre au premier <span>site</span><i style="--x:0%;--y:0%;--n:0"></i><i style="--x:72%;--y:0%;--n:1"></i><i style="--x:28%;--y:100%;--n:2"></i><i style="--x:100%;--y:100%;--n:3"></i></h1>
   <button class="mains__matiere" style="--rang:0;--ton:#12a594" aria-label="Voir le cube de verre" data-module="bouton"></button>
   <button class="mains__matiere" style="--rang:1;--ton:linear-gradient(135deg,#f6dfe6,#cdeeee)" aria-label="Voir le cube de nacre" data-module="bouton"></button>
   <button class="mains__matiere" style="--rang:2;--ton:linear-gradient(135deg,#0d2238,#5b8fc4 55%,#0d2238)" aria-label="Voir le cube de chrome" data-module="bouton"></button>
   <a class="mains__appel bouton blanc" href="#tour" data-module="bouton">Voir mes projets <svg class="icone" aria-hidden="true"><use href="#i-fleche-droite"/></svg></a>
 </section>
+
+<div class="vague" aria-hidden="true"><img loading="lazy" src="images/vague/soie.webp" alt=""></div>
 
 <section data-paquet="tour" class="tour scene" id="tour" data-nom="Projets" data-sans-appel>
   <canvas class="tour__toile" aria-hidden="true"></canvas>
@@ -192,6 +199,8 @@
   </article>
   <div class="tour__porte"><a class="bouton blanc" href="#soie" data-module="bouton">Entrer</a></div>
 </section>
+
+<div class="vague" aria-hidden="true"><img loading="lazy" src="images/vague/nuit.webp" alt=""></div>
 
 <section data-paquet="soie" class="soie scene" id="soie" data-nom="L'autre dimension" data-sans-appel>
   <svg class="soie__forme" aria-hidden="true"><clipPath id="soie-vague" clipPathUnits="objectBoundingBox"><path d="M0 .072Q0 0 .045 0H.955Q1 0 1 .072V0.9260Q1 0.9960 0.9550 0.9960L0.9360 0.9939L0.9171 0.9878L0.8981 0.9787L0.8792 0.9680L0.8602 0.9573L0.8412 0.9482L0.8223 0.9421L0.8033 0.9400L0.7844 0.9421L0.7654 0.9482L0.7465 0.9573L0.7275 0.9680L0.7085 0.9787L0.6896 0.9878L0.6706 0.9939L0.6517 0.9960L0.6327 0.9939L0.6138 0.9878L0.5948 0.9787L0.5758 0.9680L0.5569 0.9573L0.5379 0.9482L0.5190 0.9421L0.5000 0.9400L0.4810 0.9421L0.4621 0.9482L0.4431 0.9573L0.4242 0.9680L0.4052 0.9787L0.3862 0.9878L0.3673 0.9939L0.3483 0.9960L0.3294 0.9939L0.3104 0.9878L0.2915 0.9787L0.2725 0.9680L0.2535 0.9573L0.2346 0.9482L0.2156 0.9421L0.1967 0.9400L0.1777 0.9421L0.1587 0.9482L0.1398 0.9573L0.1208 0.9680L0.1019 0.9787L0.0829 0.9878L0.0640 0.9939L0.0450 0.9960Q0 0.9960 0 0.9260Z"/></clipPath></svg>
@@ -236,6 +245,8 @@
   </div>
 </section>
 
+<div class="vague" aria-hidden="true"><img loading="lazy" src="images/vague/ballon.webp" alt=""></div>
+
 <section data-paquet="ballon" class="ballon scene" id="ballon" data-nom="Le cadeau">
   <div class="ballon__bouquet">
     <canvas class="ballon__fils" aria-hidden="true"></canvas>
@@ -243,12 +254,22 @@
     <button class="ballon__un est-etoile" tabindex="-1" aria-hidden="true"><img data-zone-src="images/ballon/etoile.webp" alt=""><i></i></button>
     <button class="ballon__un est-coeur" tabindex="-1" aria-hidden="true"><img data-zone-src="images/ballon/coeur.webp" alt=""><i></i></button>
     <button class="ballon__un est-rond" tabindex="-1" aria-hidden="true"><img data-zone-src="images/ballon/rond.webp" alt=""><i></i></button>
-    <button class="ballon__coffret" data-ouvre="maquette" aria-label="Ouvrir le cadeau"><img data-zone-src="images/ballon/coffret.webp" alt=""><img class="allume" data-zone-src="images/ballon/coffret-allume.webp" alt=""><img class="allume" data-zone-src="images/ballon/coffret-allume.webp" alt=""></button>
+<div class="ballon__coffret">
+      <img class="nu" data-src="images/ballon/coffret-nu.webp" alt="">
+      <img class="couvercle" data-src="images/ballon/couvercle.webp" alt="">
+      <img class="ouvert" data-src="images/ballon/coffret-ouvert.webp" alt="">
+      <div class="ballon__pochette"><button class="ballon__fiche" data-ouvre="maquette" data-etend aria-label="Je la veux" tabindex="-1"><svg viewBox="0 0 150 200" aria-hidden="true"><rect width="150" height="200" rx="11" fill="#fff"/><path d="M0 11Q0 0 11 0H139Q150 0 150 11V74C128 88 112 62 84 74S34 92 0 76Z" fill="var(--ecume)"/><path d="M0 64C34 80 58 50 88 60S130 72 150 58V74C128 88 112 62 84 74S34 92 0 76Z" fill="var(--mer)"/><circle cx="118" cy="27" r="11" fill="#fff"/><g fill="var(--encre)"><circle cx="13" cy="12" r="2.6"/><circle cx="21" cy="12" r="2.6" opacity=".5"/><circle cx="29" cy="12" r="2.6" opacity=".25"/></g><text x="75" y="113" text-anchor="middle" font-size="21" fill="var(--encre)" style="font-family:var(--titre-police)">Ta maquette</text><g fill="var(--encre)" opacity=".13"><rect x="27" y="126" width="96" height="6" rx="3"/><rect x="41" y="138" width="68" height="6" rx="3"/></g><rect x="35" y="157" width="80" height="26" rx="10" fill="var(--encre)"/><path d="M66 170h17m-6-6 6 6-6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <img class="ouvert devant" data-src="images/ballon/coffret-ouvert.webp" alt="">
+      <img class="ruban" data-src="images/ballon/ruban-a.webp" alt=""><img class="ruban" data-src="images/ballon/ruban-b.webp" alt="">
+      <div class="ballon__lacet"><img class="pan" data-src="images/ballon/pan-g.webp" alt=""><img class="pan" data-src="images/ballon/pan-d.webp" alt=""><img class="boucle" data-src="images/ballon/boucle-g.webp" alt=""><img class="boucle" data-src="images/ballon/boucle-d.webp" alt=""><img data-src="images/ballon/coeur-noeud.webp" alt=""></div>
+      <img class="ferme" data-zone-src="images/ballon/coffret.webp" alt=""><img class="allume" data-zone-src="images/ballon/coffret-allume.webp" alt=""><img class="allume" data-zone-src="images/ballon/coffret-allume.webp" alt="">
+      <button class="ballon__ouvrir" aria-label="Ouvrir le coffret"></button>
+    </div>
   </div>
   <div class="ballon__mots" data-rangee="mots">
     <h2 data-module="titre">Un cadeau <em>t'attend</em></h2>
     <p data-module="texte">La maquette de ta page d'accueil, dessinée pour toi. Elle est offerte.</p>
-    <button class="ballon__appel bouton" data-ouvre="maquette" data-module="bouton">Je la veux <svg class="icone" aria-hidden="true"><use href="#i-cadeau"/></svg></button>
+    <button class="ballon__appel bouton" data-module="bouton">Je la veux <svg class="icone" aria-hidden="true"><use href="#i-cadeau"/></svg></button>
     <div class="ballon__feuilles" role="group" aria-label="La couleur du ballon">
       <button style="--ton:#2fb3b0" aria-label="Mer" data-module="bouton"></button>
       <button style="--ton:#f5b63f" aria-label="Or" data-module="bouton"></button>
@@ -309,9 +330,13 @@
 <script src="scripts/houle.js"></script>
 <script src="scripts/apparition.js"></script>
 <script src="scripts/fenetres.js"></script>
+<script src="scripts/matrice.js"></script>
+<script src="scripts/extension.js"></script>
+<script src="scripts/arrivee.js"></script>
 <script src="scripts/barre.js"></script>
 <script src="scripts/mains.js"></script>
 <script src="scripts/sonde.js"></script>
+<script src="scripts/vague.js"></script>
 <script src="scripts/eau.js"></script>
 <script src="scripts/monte.js"></script>
 <script src="scripts/contact.js"></script>
