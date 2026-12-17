@@ -260,10 +260,24 @@ const LOURDES = {
   },
   "ballon": {
     "scripts": [
-      "trois",
-      "ballons",
+      "cordelette",
+      "volume",
       "ballon"
     ],
-    "images": []
+    "images": [
+      "images/ballon/coeur.webp",
+      "images/ballon/coffret-allume.webp",
+      "images/ballon/coffret.webp",
+      "images/ballon/cordelette-corail.webp",
+      "images/ballon/cordelette-mer.webp",
+      "images/ballon/cordelette-nacre.webp",
+      "images/ballon/cordelette-or.webp",
+      "images/ballon/etoile.webp",
+      "images/ballon/rond.webp",
+      "images/ballon/s-argent.webp",
+      "images/ballon/s-mer.webp",
+      "images/ballon/s-or.webp",
+      "images/ballon/s-rose.webp"
+    ]
   }
 };

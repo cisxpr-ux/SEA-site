@@ -7,15 +7,15 @@
 .bandeau .rond{position:absolute;right:8px;width:32px;height:32px}
 .bandeau .rond::after{content:"";position:absolute;width:44px;height:44px}
 /* La barre flottante : une capsule de verre à fin liseré. Le logo, des petits liens, une pastille qui glisse sur la section en cours (ou sous la souris), le contact.
-   Sur la première scène elle est claire ; plus bas, elle devient sombre, et l'anneau du logo dit la part de page lue. Sa largeur suit ce qu'elle contient. */
+   Sur la première scène elle est claire ; plus bas, elle devient sombre, et la vague du logo se colore avec la part de page lue. Sa largeur suit ce qu'elle contient. */
 .barre{--h:40px;position:fixed;z-index:41;top:57px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:6px;padding:5px;border:1px solid color-mix(in srgb,var(--encre) 9%,transparent);border-radius:999px;background:rgb(255 255 255/.7);color:var(--encre);font-size:13px;font-weight:500;letter-spacing:-.005em;white-space:nowrap;backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);transition:top .7s var(--glisse),background .45s,border-color .45s,color .45s}
-.barre__logo{position:relative;display:grid;place-items:center;flex:none;width:var(--h);height:var(--h);border-radius:50%}
-.barre__logo::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--encre);transition:background .45s}
-.barre__logo .icone{position:relative;width:18px;height:18px;color:#fff}
-.barre__embleme{position:relative;width:26px;height:26px;object-fit:contain}
+.barre__logo{position:relative;display:grid;place-items:center start;flex:none;align-self:stretch;width:62px;margin:-5px 0 -5px -5px;padding-left:13px;border-radius:999px 0 0 999px}
+/* Le bout gauche, rempli de blanc sur toute la hauteur ; son bord droit est une vague, qui ondule doucement. Le dégradé monte avec la part de page lue. */
+.barre__logo::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,#fff 30%,var(--ecume) calc(150% - var(--part,0)*.5%),var(--lagon) 190%);clip-path:path("M0 0H54C62 9 46 17 52 25S62 41 54 50H0Z");animation:barre-vague 5s ease-in-out infinite alternate}
+@keyframes barre-vague{to{clip-path:path("M0 0H50C46 9 62 17 56 25S44 41 52 50H0Z")}}
+.barre__logo .icone{position:relative;width:24px;height:24px;color:var(--encre)}
+.barre__embleme{position:relative;width:30px;height:30px;object-fit:contain}
 .barre__embleme+.icone{display:none}
-.barre .barre__logo:has(.barre__embleme)::before{background:#fff}
-.barre__anneau{position:absolute;inset:0;rotate:-90deg;fill:none;stroke-width:2;stroke-linecap:round;stroke:var(--clair);stroke-dasharray:var(--part,0) 100;opacity:0;transition:opacity .45s}
 .barre__liens{position:relative;display:flex}
 .barre__liens a{position:relative;display:grid;place-items:center;height:var(--h);padding:0 15px;border-radius:999px;transition:color .3s}
 .barre__glisse{position:absolute;top:0;left:0;width:var(--l,0);height:100%;translate:var(--x,0) 0;border-radius:999px;background:#fff;opacity:0;transition:translate .55s var(--glisse),width .55s var(--glisse),opacity .3s}
@@ -30,8 +30,6 @@
 .range .barre{top:14px}
 .range .barre__cadeau{width:var(--h);margin-left:0;opacity:1;visibility:visible}
 .sombre .barre{border-color:rgb(255 255 255/.14);background:color-mix(in srgb,var(--encre) 82%,transparent);color:rgb(255 255 255/.8)}
-.sombre .barre__logo::before{background:rgb(255 255 255/.14)}
-.sombre .barre__anneau{opacity:1}
 .sombre .barre__contact{background:rgb(255 255 255/.14)}
 @media (hover:hover){
   .barre__contact:hover,.sombre .barre__contact:hover{background:var(--accent);color:#fff}

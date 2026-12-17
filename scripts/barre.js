@@ -1,9 +1,9 @@
-// Receveur de « site:defile » : range le bandeau, assombrit la barre après la première scène, tourne l'anneau de lecture, fait glisser la pastille sur le lien de la
+// Receveur de « site:defile » : range le bandeau, assombrit la barre après la première scène, colore la vague du logo avec la part de page lue, fait glisser la pastille sur le lien de la
 // section en cours, et cache l'étiquette WhatsApp devant une section [data-sans-appel]. Sous la souris, la pastille suit le lien visé, puis revient.
 // Sur téléphone, le nom de la section (« Menu » en haut de page) déplie le menu.
 {
   const racine = document.documentElement, barre = document.querySelector('.barre');
-  const liens = barre.querySelector('.barre__liens'), nom = barre.querySelector('.barre__nom'), texte = nom.querySelector('span'), anneau = barre.querySelector('.barre__anneau');
+  const liens = barre.querySelector('.barre__liens'), nom = barre.querySelector('.barre__nom'), texte = nom.querySelector('span');
   const adresses = [...liens.querySelectorAll('a')], buts = adresses.map(a => document.querySelector(a.hash)), sections = [...document.querySelectorAll('[data-nom]')];
   let ferme = false, courant = null;
 
@@ -24,7 +24,7 @@
     if (lien !== courant) { courant?.removeAttribute('aria-current'); lien?.setAttribute('aria-current', 'true'); courant = lien; if (!liens.matches(':hover')) viser(lien); }
     const titre = sombre ? courante.dataset.nom : 'Menu';
     if (texte.textContent !== titre) { texte.textContent = titre; deplier(false); }
-    anneau.style.setProperty('--part', detail.lu * 100);
+    barre.style.setProperty('--part', (detail.lu * 100).toFixed(1));
   });
 
   adresses.forEach(a => ['pointerenter', 'focus'].forEach(e => a.addEventListener(e, () => viser(a))));

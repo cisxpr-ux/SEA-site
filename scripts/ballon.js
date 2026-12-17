@@ -1,82 +1,97 @@
-// Le bouquet : chaque ballon (outils/3DWEB/moteurs/ballons.js) et son fil forment un groupe qui se balance autour du nœud du paquet, comme de vrais ballons attachés.
-//   arriver    le bouquet monte du bas et se pose, une fois
-//   appui      un ballon touché s'écrase un peu, tourne et revient ; le paquet, lui, ouvre ce que le bouton ouvre
-//   feuille    une pastille change la couleur du S, qui fait un tour pendant que la couleur passe
-// Le brief donne les couleurs (feuilles : nom, ton). Mouvement réduit : une seule image. La toile s'arrête hors de l'écran.
+// Le bouquet : de vraies photos, et un peu de physique. Un ballon flotte : l'air le porte et le freine, il a son élan, et penche dans le sens où il part. Une cordelette tressée (moteurs/cordelette.js)
+// le tient au nœud du coffret ; elle sort toujours du centre du ballon, par-dessous (pour le cœur, de sa pointe), et suit avec son poids.
+//   suivre     les petits ballons vont vers le curseur, sur une courte distance ; le S garde sa place à lui : ils s'arrêtent avant de le toucher
+//   appui      un ballon touché fait un vrai tour sur lui-même (moteurs/volume.js), à droite, puis à gauche au suivant, et ainsi de suite ; le coffret, lui, ouvre le cadeau
+//   couleur    une pastille demande la photo du S dans sa couleur : elle se télécharge à ce moment-là, puis monte sur l'ancienne
+// Mesures en centièmes de la largeur du bouquet, les mêmes que dans piece.css. La physique avance par pas fixes : le même mouvement sur tous les écrans, à 60 ou 120 images par seconde.
+// Mouvement réduit : le bouquet posé, immobile. Tout s'arrête hors de l'écran.
 {
-  const zone = document.querySelector('.ballon'), toile = zone.querySelector('.ballon__toile'), appel = zone.querySelector('.ballon__appel'), pastilles = [...zone.querySelectorAll('.ballon__feuilles button')];
-  const jeton = nom => getComputedStyle(zone).getPropertyValue('--' + nom).trim();
-  // Le tracé du S, celui de l'icône « s-sea », dans un cadre de 16
-  const S = [[11.2, 4.32], [9.92, 2.08, 4.8, 2.08, 4.8, 5.28], [4.8, 8.32, 11.2, 7.68, 11.2, 10.88], [11.2, 14.08, 5.76, 14.08, 4.64, 11.52]];
-  const NOEUD = [0, -10.6, 0], souris = { x: 0, y: 0, cx: 0, cy: 0 };
-  let gl = null, visible = false, image = 0, avant = 0, temps = 0, montee = CALME ? 1 : 0;
+  const zone = document.querySelector('.ballon'), bouquet = zone.querySelector('.ballon__bouquet'), toile = zone.querySelector('.ballon__fils'), plume = toile.getContext('2d'), coffret = zone.querySelector('.ballon__coffret');
+  const pastilles = [...zone.querySelectorAll('.ballon__feuilles button')], photos = [...zone.querySelectorAll('.est-s img')];
+  const NOEUD = { x: 49.8, y: 83 }, AIR = 2.2, SUIT = 5, PAS = 1 / 120, MARGE = .12;   // où se nouent les cordelettes ; l'air laissé autour du S ; jusqu'où un petit ballon suit le curseur ; le pas de la physique ; la marge de la toile
+  // Chaque ballon : sa tresse ; le centre de son bas, relevé dans la photo (en parts de sa largeur et de sa hauteur, depuis son milieu) ; son épaisseur ; sa légèreté ; le mou de sa cordelette
+  const REGLES = [
+    { tresse: 'mer', bas: [-.004, .482], epais: .2, vif: 1.9, mou: 1.05 },
+    { tresse: 'or', bas: [-.002, .372], epais: .3, vif: 2.3, mou: 1.06 },
+    { tresse: 'corail', bas: [-.02, .47], epais: .32, vif: 2.6, mou: 1.12 },
+    { tresse: 'nacre', bas: [0, .478], epais: .3, vif: 2.9, mou: 1.12 },
+  ];
+  const ballons = [...zone.querySelectorAll('.ballon__un')].map((el, i) => {
+    const s = getComputedStyle(el), n = v => +s.getPropertyValue(v) || 1, l = n('--l'), h = l / n('--r'), r = REGLES[i], x0 = n('--x'), y0 = n('--y'), photo = el.querySelector('img');
+    PAQUET.image(photo.getAttribute('src')).then(a => el.style.setProperty('--forme', `url("${a.startsWith('data:') ? a : new URL(a, document.baseURI)}")`));
+    const long = Math.hypot(x0 + r.bas[0] * l - NOEUD.x, y0 + r.bas[1] * h - NOEUD.y) * r.mou;
+    return { ...r, el, photo, x0, y0, l, h, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, tour: 0, vt: 0, but: 0, volume: null, vue: null, corde: CORDELETTE.creer({ image: `images/ballon/cordelette-${r.tresse}.webp`, epais: 1.15, long, phase: i * 1.7 }) };
+  }), [grand] = ballons;
+  const souris = { x: 0, y: 0, la: 0, sx: NOEUD.x, sy: 40, ici: 0 };      // le curseur ; et sa trace adoucie, que les ballons suivent
+  let image = 0, avant = 0, du = 0, temps = 0, monte = CALME ? 1 : 0, ici = 0;
 
-  function monter() {
-    let rendu; try { rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true }); } catch { return; }
-    rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = .98;
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, 1, 200), bouquet = new THREE.Group(); scene.add(bouquet); scene.environment = BALLON.studio(rendu);
-    const fil = new THREE.MeshStandardMaterial({ color: jeton('lagon') || '#74bdb6', roughness: .5 });
-    const ballons = [
-      { forme: BALLON.lettre(S, 1.62), ton: pastilles[0].dataset.ton, en: [0, 2, 0], tourne: -.2, elan: 1 },
-      { forme: BALLON.etoile(2.9), ton: '#f5b63f', epaisseur: 1.15, en: [8, 5.4, -3], tourne: -.42, elan: 1.5 },
-      { forme: BALLON.coeur(2.1), ton: jeton('corail') || '#e8805f', epaisseur: 1.05, en: [-7.4, -1.2, -2], tourne: .4, elan: 1.8 },
-      { forme: BALLON.rond(1.7), ton: '#f3f6f7', epaisseur: 1.25, en: [6.3, -2.2, 1.5], tourne: -.3, elan: 2.1 },
-    ].map((b, i) => {
-      const groupe = new THREE.Group(), corps = new THREE.Group(), feuille = new THREE.Mesh(BALLON.gonfler(b.forme, { epaisseur: b.epaisseur }), BALLON.metal(b.ton)); groupe.position.set(...NOEUD); bouquet.add(groupe);
-      const en = b.en.map((v, k) => v - NOEUD[k]); corps.position.set(...en); corps.add(feuille); groupe.add(corps); feuille.userData.rang = i;
-      const c = Math.cos(b.tourne), [bx, by] = b.forme.bas; groupe.add(new THREE.Mesh(BALLON.ruban([en[0] + bx * c, en[1] + by - .1, en[2] - bx * Math.sin(b.tourne)], [0, .4, 0], i ? .9 : .5), fil));
-      return { ...b, groupe, corps, feuille, x: 0, v: 0, tour: 0, vt: 0, vers: new THREE.Color(b.ton) };
-    });
-    // Le paquet : une boîte aux coins doux, son ruban en croix, un nœud de deux boucles gonflées
-    const paquet = new THREE.Group(), carton = new THREE.MeshPhysicalMaterial({ color: jeton('accent'), roughness: .42, clearcoat: .5, envMapIntensity: .9 }), satin = new THREE.MeshPhysicalMaterial({ color: '#ffe9d6', roughness: .34, clearcoat: .4, envMapIntensity: .9 });
-    const pave = (l, h, p, r, m, y) => { const o = new THREE.Mesh(new THREE.RoundedBoxGeometry(l, h, p, 5, r), m); o.position.y = y; paquet.add(o); return o; };
-    pave(3.9, 2.9, 3.9, .22, carton, -2.1); pave(4.2, .85, 4.2, .2, carton, -.55); pave(.8, 3.95, 4.28, .06, satin, -1.62).scale.y = .985; pave(4.28, 3.95, .8, .06, satin, -1.62).scale.y = .985;
-    const boucle = new THREE.TorusGeometry(.74, .24, 20, 48); for (const [c, d] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { const o = new THREE.Mesh(boucle, satin); o.position.set(c * .8 * (1 - d), .42 - d * .1, c * .8 * d); o.scale.set(1.2, .74, 1.7); o.rotation.set(0, d * -Math.PI / 2 + c * .2, c * .5); paquet.add(o); }
-    const coeur = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), satin); coeur.position.y = .22; paquet.add(coeur); paquet.position.set(...NOEUD); paquet.rotation.y = .5; bouquet.add(paquet);
-    gl = { rendu, scene, camera, bouquet, ballons, paquet }; tailler();
-  }
-
-  function tailler() {
-    const { rendu, camera } = gl, l = toile.clientWidth, h = toile.clientHeight, debout = l <= h; if (!l || !h) return;
-    rendu.setPixelRatio(Math.min(devicePixelRatio, debout ? 1.75 : 2)); rendu.setSize(l, h, false); camera.aspect = l / h;
-    // Le bouquet entier (24 de haut, 22 de large) tient dans sa part de la scène : la moitié droite, ou le haut sur un téléphone
-    const tan = Math.tan(13 * Math.PI / 180), part = debout ? .58 : .84, large = debout ? .92 : .47; gl.loin = Math.max(24.5 / part / 2 / tan, 22 / large / 2 / tan / camera.aspect); camera.position.z = gl.loin;
-    const vue = 2 * tan * gl.loin; gl.place = [debout ? 0 : vue * camera.aspect * .225, (debout ? .145 : -.02) * vue + 2.6]; camera.updateProjectionMatrix(); dessiner(performance.now());
-  }
-
-  function dessiner(maintenant) {
-    const { rendu, scene, camera, bouquet, ballons, paquet } = gl, dt = Math.min(.033, (maintenant - avant) / 1000 || 0); avant = maintenant; temps += dt;
-    if (visible) montee += (1 - montee) * (1 - Math.exp(-dt * 2.1));
-    souris.cx += (souris.x - souris.cx) * (1 - Math.exp(-dt * 3.5)); souris.cy += (souris.y - souris.cy) * (1 - Math.exp(-dt * 3.5));
-    bouquet.position.set(gl.place[0], gl.place[1] - (1 - montee) * 30 + Math.sin(temps * .8) * .22, 0); bouquet.rotation.set(souris.cy * .09, souris.cx * .3, 0);
+  // --- Un pas de physique ---
+  function avancer(h) {
+    temps += h; monte += (1 - monte) * (1 - Math.exp(-h * 2.2));
+    const k = 1 - Math.exp(-h * 5); souris.sx += (souris.x - souris.sx) * k; souris.sy += (souris.y - souris.sy) * k; souris.ici += (souris.la - souris.ici) * (1 - Math.exp(-h * 3));
     ballons.forEach((b, i) => {
-      b.v += (-b.x * 130 - b.v * 7) * dt; b.x += b.v * dt; b.vt += (-b.tour * 26 - b.vt * 4.2) * dt; b.tour += b.vt * dt;
-      b.groupe.rotation.z = Math.sin(temps * .62 * (1 + i * .13) + i * 2.1) * .022 * b.elan - souris.cx * .025 * b.elan; b.groupe.rotation.x = Math.cos(temps * .5 + i * 1.7) * .02 * b.elan;
-      b.corps.rotation.y = b.tourne + Math.sin(temps * .55 + i * 1.3) * .16 + souris.cx * .22 + b.tour; b.corps.scale.set(1 - b.x * .5, 1 - b.x * .5, 1 + b.x);
-      b.feuille.material.color.lerp(b.vers, 1 - Math.exp(-dt * 4.5));
+      // Où l'air le porte : une dérive lente, et le curseur, qui l'attire
+      const dx = (souris.sx - b.x0) / 30, dy = (souris.sy - b.y0) / 30, l = Math.max(1, Math.hypot(dx, dy)), part = souris.ici * (i ? SUIT : 1.1);
+      const bx = Math.sin(temps * .53 + i * 2.1) * .8 + Math.sin(temps * .21 + i) * .5 + dx / l * part, by = Math.cos(temps * .41 + i * 1.6) * .9 + dy / l * part;
+      b.vx += ((bx - b.x) * b.vif ** 2 - b.vx * b.vif * 1.25) * h; b.vy += ((by - b.y) * b.vif ** 2 - b.vy * b.vif * 1.25) * h; b.x += b.vx * h; b.y += b.vy * h;
+      // Retenu par le bas, il penche dans le sens où il part, et se redresse en se balançant
+      b.va += ((Math.max(-11, Math.min(11, b.vx * .9 + b.x * .35)) + Math.sin(temps * .47 + i) * 1.1 - b.a) * 15 - b.va * 4.2) * h; b.a += b.va * h;
+      b.vt += ((b.but - b.tour) * 11 - b.vt * 5) * h; b.tour += b.vt * h;
+      if (i) {                                                            // la place du S : son bord, où qu'il soit et même penché
+        const bord = grand.l / 2 + Math.abs(Math.sin(grand.a * Math.PI / 180)) * grand.h / 2 + AIR + b.l / 2, cote = b.x0 < grand.x0 ? -1 : 1, libre = cote * (b.x0 + b.x - grand.x0 - grand.x) - bord;
+        if (libre < 0) { b.x -= cote * libre; if (b.vx * cote < 0) b.vx *= -.2; }
+      }
     });
-    paquet.rotation.z = Math.sin(temps * .62 - .6) * .035; rendu.render(scene, camera);
+    const bas = descente(); ballons.forEach(b => {
+      const r = b.a * Math.PI / 180, x = b.bas[0] * b.l * Math.cos(b.tour), y = b.bas[1] * b.h; b.corde.avancer(h, temps, { x: b.x0 + b.x + x * Math.cos(r) - y * Math.sin(r), y: b.y0 + b.y + bas + x * Math.sin(r) + y * Math.cos(r), angle: r }, { x: NOEUD.x, y: NOEUD.y + bas });
+    });
   }
-  const tourner = t => { image = requestAnimationFrame(tourner); dessiner(t); };
+  const descente = () => (1 - monte) * 150;                               // le bouquet monte du bas, une fois
 
-  // Ce qu'on touche : un ballon, ou le paquet
-  const rayon = new THREE.Raycaster(), sous = ev => {
-    const c = toile.getBoundingClientRect(); rayon.setFromCamera(new THREE.Vector2((ev.clientX - c.left) / c.width * 2 - 1, 1 - (ev.clientY - c.top) / c.height * 2), gl.camera);
-    if (rayon.intersectObject(gl.paquet, true).length) return 'paquet'; return rayon.intersectObjects(gl.ballons.map(b => b.feuille))[0]?.object.userData.rang;
-  };
-  toile.addEventListener('click', ev => { const quoi = gl && sous(ev); if (quoi === 'paquet') appel.click(); else if (quoi >= 0) { const b = gl.ballons[quoi]; b.v -= 4.4; b.vt += (ev.clientX > innerWidth / 2 ? 1 : -1) * 5; } });
-  zone.addEventListener('pointermove', ev => {
-    const c = zone.getBoundingClientRect(); souris.x = (ev.clientX - c.left) / c.width * 2 - 1; souris.y = (ev.clientY - c.top) / c.height * 2 - 1;
-    if (gl && ev.target === toile && ev.pointerType === 'mouse') toile.style.cursor = sous(ev) === undefined ? '' : 'pointer';
+  // --- Une image ---
+  function dessiner() {
+    const bas = descente(), u = bouquet.clientWidth / 100, r = Math.min(devicePixelRatio || 1, 2), l = Math.round(bouquet.clientWidth * (1 + 2 * MARGE) * r), h = Math.round(bouquet.clientHeight * (1 + 2 * MARGE) * r); if (!u) return;
+    if (toile.width !== l || toile.height !== h) { toile.width = l; toile.height = h; }
+    plume.setTransform(1, 0, 0, 1, 0, 0); plume.clearRect(0, 0, l, h); ballons.forEach(b => b.corde.peindre(plume, u * r, bouquet.clientWidth * MARGE * r, bouquet.clientHeight * MARGE * r));
+    ballons.forEach(b => {
+      b.el.style.transform = `translate(${(b.x * u).toFixed(2)}px,${((b.y + bas) * u).toFixed(2)}px) rotate(${b.a.toFixed(2)}deg)`;
+      const tourne = b.volume && (Math.abs(b.but - b.tour) > .004 || Math.abs(b.vt) > .02);
+      if (tourne) { const L = Math.round(b.l * u * r * (1 + 2 * VOLUME.MARGE)), H = Math.round((b.h + 2 * VOLUME.MARGE * b.l) * u * r); if (b.vue.width !== L || b.vue.height !== H) { b.vue.width = L; b.vue.height = H; } moteur.peindre(b.volume, b.tour, b.vue); }
+      b.el.classList.toggle('tourne', !!tourne);
+    });
+    coffret.style.transform = `translateY(${(bas * u).toFixed(2)}px) rotate(${(Math.sin(temps * .53 - .7) * .9 + grand.x * .2).toFixed(2)}deg)`;
+  }
+  const tourner = t => { image = requestAnimationFrame(tourner); du = Math.min(.05, du + (t - avant) / 1000); avant = t; for (; du >= PAS; du -= PAS) avancer(PAS); dessiner(); };
+
+  zone.addEventListener('pointermove', ev => { const c = bouquet.getBoundingClientRect(), u = c.width / 100; souris.x = (ev.clientX - c.left) / u; souris.y = (ev.clientY - c.top) / u; if (!souris.la && souris.ici < .05) { souris.sx = souris.x; souris.sy = souris.y; } souris.la = 1; });
+  zone.addEventListener('pointerleave', () => { souris.la = 0; });
+
+  // --- Le tour sur lui-même : le volume se prépare quand on s'approche du ballon, une fois par photo ---
+  let moteur; const volumes = {};
+  const preparer = b => { const photo = b === grand ? photos[ici] : b.photo, nom = photo.getAttribute('src'); moteur ??= VOLUME.ouvrir(); if (!moteur) return null; return volumes[nom] ??= PAQUET.image(nom).then(a => moteur.poser(a, b.epais)); };
+  ballons.forEach(b => {
+    b.vue = document.createElement('canvas'); b.vue.className = 'ballon__tour'; const m = VOLUME.MARGE * 100, v = m * b.l / b.h; Object.assign(b.vue.style, { left: `${-m}%`, top: `${-v}%`, width: `${100 + 2 * m}%`, height: `${100 + 2 * v}%` }); b.el.append(b.vue); let sens = 1;
+    b.el.addEventListener('pointerenter', () => { if (!CALME) preparer(b); });
+    b.el.addEventListener('click', async () => { if (CALME) return; b.volume = await preparer(b); if (!b.volume) return; b.but += sens * 2 * Math.PI; b.vt += sens * 2; b.vy -= 5; b.vx += sens * 2.5; sens = -sens; });
   });
-  zone.addEventListener('pointerleave', () => { souris.x = souris.y = 0; });
-  const marquer = i => pastilles.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); marquer(0);
-  pastilles.forEach((b, i) => b.addEventListener('click', () => { if (b.getAttribute('aria-pressed') === 'true') return; marquer(i); if (!gl) return; const s = gl.ballons[0]; s.vers.set(b.dataset.ton); if (CALME) { s.feuille.material.color.copy(s.vers); dessiner(performance.now()); } else { s.tour -= 2 * Math.PI; s.v -= 2; } }));
 
-  monter();
-  if (gl) {
-    new ResizeObserver(tailler).observe(toile);
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; cancelAnimationFrame(image); if (visible && !CALME) { avant = performance.now(); image = requestAnimationFrame(tourner); } }, { threshold: .05 }).observe(zone);
-  }
+  // --- La couleur du S ---
+  const marquer = i => pastilles.forEach((p, j) => { p.setAttribute('aria-pressed', i === j); p.removeAttribute('aria-busy'); });
+  const venir = async i => { const im = photos[i]; if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } await im.decode().catch(() => {}); return im; };
+  let voulue = 0;
+  pastilles.forEach((p, i) => {
+    ['pointerenter', 'focus'].forEach(e => p.addEventListener(e, () => venir(i)));
+    p.addEventListener('click', async () => {
+      if (i === voulue) return; voulue = i; p.setAttribute('aria-busy', true); const im = await venir(i); if (i !== voulue) return;
+      marquer(i); photos.forEach((x, j) => { x.classList.toggle('est-la', j === ici); x.classList.remove('arrive'); }); void im.offsetWidth; im.classList.add('arrive'); ici = i; grand.vy -= 6; grand.va += 18;
+      im.onanimationend = () => { if (ici === i) photos.forEach((x, j) => { x.classList.toggle('est-la', j === i); x.classList.remove('arrive'); }); }; if (CALME) im.onanimationend();
+    });
+  });
+  marquer(0); photos[0].classList.add('est-la');
+
+  for (let n = 0; n < (CALME ? 600 : 60); n++) avancer(PAS);              // les corps prennent leur place avant qu'on les voie
+  if (!CALME) monte = 0; dessiner();
+  new ResizeObserver(dessiner).observe(bouquet);
+  new IntersectionObserver(([e]) => { cancelAnimationFrame(image); if (!e.isIntersecting) return; if (CALME) { setTimeout(dessiner, 400); return; } avant = performance.now(); image = requestAnimationFrame(tourner); }, { threshold: .05 }).observe(zone);
   aLEcran(zone, vu => vu && zone.classList.add('est-jouee'), .4);
 }

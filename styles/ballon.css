@@ -1,6 +1,34 @@
-/* Le bouquet de ballons : la toile remplit la scène, les mots à gauche ; sur téléphone, les ballons en haut et les mots dessous */
+/* Le bouquet de ballons, de vraies photos : à droite, les mots à gauche ; sur téléphone, en haut, les mots dessous. Ses mesures sont en centièmes de sa largeur (--u), les mêmes que dans piece.js. */
 .ballon{position:relative;overflow:hidden;background:radial-gradient(90% 80% at 72% 38%,#fff,var(--brume) 45%,var(--ecume))}
-.ballon__toile{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.ballon__bouquet{--u:calc(min(46vw,76svh)/100);position:absolute;top:calc(50% + 22px);left:72%;width:calc(100*var(--u));height:calc(114*var(--u));translate:-50% -50%;perspective:1400px}
+.ballon__fils{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none}   /* derrière les ballons : les cordelettes y entrent ; la marge leur laisse la place de se balancer */
+/* Chaque ballon est posé par son milieu ; piece.js le déplace */
+.ballon__un{position:absolute;top:calc(var(--y)*var(--u));left:calc(var(--x)*var(--u));width:calc(var(--l)*var(--u));aspect-ratio:var(--r,1);margin:calc(var(--l)/var(--r,1)/-2*var(--u)) 0 0 calc(var(--l)/-2*var(--u));will-change:transform}
+.est-s{--x:50;--y:31;--l:43;--r:.72}
+.est-etoile{--x:87;--y:17;--l:25}
+.est-coeur{--x:15;--y:45;--l:19.5}
+.est-rond{--x:84.5;--y:53;--l:17}
+.ballon__un img,.ballon__coffret img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+/* La couleur qui arrive monte du bas, sur l'ancienne */
+.est-s img{visibility:hidden}
+.est-s img.est-la,.est-s img.arrive{visibility:visible}
+.est-s img.arrive{z-index:1;animation:ballon-monte .95s cubic-bezier(.3,.1,.2,1) both}
+@keyframes ballon-monte{from{clip-path:ellipse(90% 0 at 50% 112%)}to{clip-path:ellipse(150% 190% at 50% 112%)}}
+/* Pendant son tour, le volume (une toile, posée par piece.js) prend la place de la photo */
+.ballon__tour{position:absolute;visibility:hidden;pointer-events:none}
+.ballon__bouquet .tourne>:is(img,i){visibility:hidden}
+.ballon__bouquet .tourne>.ballon__tour{visibility:visible}
+/* Le reflet : une lumière douce qui glisse sur la feuille, coupée à la forme du ballon (--forme, posée par piece.js) */
+.ballon__un i{position:absolute;inset:0;z-index:2;background:linear-gradient(112deg,transparent 38%,rgb(255 255 255/.75) 49%,transparent 60%) 0/320% 100%;mask:var(--forme) center/contain no-repeat;mix-blend-mode:soft-light;animation:ballon-reflet 6.5s ease-in-out infinite;pointer-events:none}
+.est-etoile i{animation-delay:-1.6s}.est-coeur i{animation-delay:-3.1s}.est-rond i{animation-delay:-4.7s}
+@keyframes ballon-reflet{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
+/* Le coffret : deux photos au même pixel près, éteinte et allumée de l'intérieur. La seconde ne se voit que dans un anneau qui part du nœud et grandit : seuls les trous du papier s'allument.
+   Deux anneaux de quatre secondes, le second deux secondes après, comme la trame de chargement (pieces/trame) */
+@property --onde{syntax:"<percentage>";inherits:false;initial-value:0%}
+.ballon__coffret{position:absolute;z-index:2;top:calc(75*var(--u));left:calc(30*var(--u));width:calc(38*var(--u));aspect-ratio:1;transform-origin:52% 21%;will-change:transform}
+.ballon__coffret .allume{mask:radial-gradient(circle at 52% 21%,transparent calc(var(--onde)*.42),#000 calc(var(--onde)*.86),#000 calc(var(--onde)*.92),transparent var(--onde));animation:ballon-onde 4s linear infinite}
+.ballon__coffret .allume+.allume{filter:hue-rotate(192deg) saturate(1.5);animation-delay:-2s}
+@keyframes ballon-onde{0%{--onde:0%;opacity:0}10%{opacity:1}72%{opacity:.9}100%{--onde:135%;opacity:0}}
 .ballon__mots{position:absolute;z-index:1;top:50%;left:max(var(--marge),calc(50% - 600px));width:min(46%,560px);translate:0 -50%;display:grid;justify-items:start;gap:20px;pointer-events:none}
 .ballon__mots>*{pointer-events:auto;opacity:0;translate:0 18px;transition:opacity .8s ease,translate .9s var(--glisse)}
 .ballon__mots h2{font-size:min(4.6vw,60px);line-height:1.4;white-space:nowrap}
@@ -13,8 +41,11 @@
 .ballon__feuilles button{position:relative;width:44px;height:44px}
 .ballon__feuilles button::before{content:"";position:absolute;inset:7px;border-radius:50%;background:linear-gradient(140deg,color-mix(in srgb,var(--ton) 45%,#fff),var(--ton) 45%,color-mix(in srgb,var(--ton) 70%,#000));outline:2px solid transparent;outline-offset:3px;transition:scale .4s var(--ressort),outline-color .3s}
 .ballon__feuilles button:hover::before{scale:1.14}
+@keyframes ballon-vient{to{scale:.74;opacity:.6}}
+.ballon__feuilles [aria-busy]::before{animation:ballon-vient .7s ease-in-out infinite alternate}
 .ballon__feuilles [aria-pressed=true]::before{outline-color:var(--encre)}
 @media (max-aspect-ratio:1/1){
+  .ballon__bouquet{--u:calc(min(94vw,47svh)/100);top:calc(50% - 12svh);left:50%}
   .ballon__mots{top:auto;bottom:max(28px,4svh);left:var(--marge);right:var(--marge);width:auto;translate:none;justify-items:center;gap:12px;text-align:center}
   .ballon__mots h2{font-size:min(8.4vw,46px)}
   .ballon__feuilles{margin:0}

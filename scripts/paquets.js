@@ -15,8 +15,8 @@ const PAQUET = (() => {
     s.onerror = () => { delete venus[nom]; s.remove(); non(new Error(`Paquet absent : ${nom}`)); }; document.head.append(s);
   });
   const image = async chemin => { if (!SUR_SERVEUR) await script(`paquets/${chemin.replace(/^images\//, '').replace(/\W+/g, '-')}`); return TEXTURES[chemin]; };
-  // Une zone : d'abord les images de la page, dont l'adresse attend dans data-src ; puis ce que lisent ses scripts, et ses scripts
-  const poser = z => z.querySelectorAll('[data-srcset],[data-src]').forEach(e => { if (e.dataset.srcset) e.srcset = e.dataset.srcset; if (e.dataset.src) e.src = e.dataset.src; });
+  // Une zone : d'abord les images de la page, dont l'adresse attend dans data-zone-src (data-src, lui, attend qu'un script le demande) ; puis ce que lisent ses scripts, et ses scripts
+  const poser = z => z.querySelectorAll('[data-zone-srcset],[data-zone-src]').forEach(e => { if (e.dataset.zoneSrcset) e.srcset = e.dataset.zoneSrcset; if (e.dataset.zoneSrc) e.src = e.dataset.zoneSrc; });
   const zone = async z => { const { images, scripts } = LOURDES[z.dataset.paquet]; poser(z); await Promise.all(images.map(image)); await Promise.all(scripts.map(script)); };
   return { image, zone };
 })();
