@@ -1,9 +1,9 @@
-// La vague entre deux scènes : sa force suit la place de la couture dans l'écran, nulle en haut et en bas, pleine au milieu. Rien ne tourne quand on est posé sur une scène.
+// Le liseré entre deux scènes : on ne le voit que quand la bordure est à l'écran, et la matière glisse avec le défilement. Rien ne tourne quand on est posé sur une scène.
 {
   const vagues = [...document.querySelectorAll('.vague')];
   const suivre = () => vagues.forEach(v => {
-    const p = v.getBoundingClientRect().top / innerHeight, dedans = p > .002 && p < .998; v.classList.toggle('passe', dedans); if (!dedans) return;
-    v.style.setProperty('--force', (Math.sin(p * Math.PI) ** .55).toFixed(3)); v.style.setProperty('--part', p.toFixed(3));
+    const r = v.getBoundingClientRect(), p = (r.top + r.height / 2) / innerHeight, dedans = p > .002 && p < .998; v.classList.toggle('passe', dedans);
+    if (dedans && !CALME) v.style.setProperty('--part', p.toFixed(3));
   });
-  if (!CALME) addEventListener('site:defile', suivre);
+  addEventListener('site:defile', suivre);
 }

@@ -1,5 +1,4 @@
-/* Une vague de matière, à cheval sur la couture de deux scènes ; elle ne prend pas de place. piece.js donne sa force (--force, 0 à 1) et son glissement (--part) d'après le défilement */
-.vague{position:relative;z-index:4;height:0;pointer-events:none}
-.vague img{position:absolute;left:-9%;width:118%;max-width:none;min-width:980px;height:auto;translate:calc((var(--part,0) - .5)*-7%) -50%;scale:1 var(--force,0);visibility:hidden}
-.vague.passe img{visibility:visible}
-@media (prefers-reduced-motion:reduce){.vague{display:none}}
+/* Un liseré de matière posé sur la bordure de deux scènes ; il couvre juste leur jointure et ne prend pas de place. piece.js le fait glisser (--part) d'après le défilement */
+.vague{--haut:38px;position:relative;z-index:4;height:var(--haut);margin-block:calc(var(--haut)/-2);pointer-events:none;background:calc(var(--part,0)*-260px) 50%/auto 100% repeat-x;visibility:hidden}
+.vague.passe{visibility:visible}
+@media (max-width:700px){.vague{--haut:30px}}
