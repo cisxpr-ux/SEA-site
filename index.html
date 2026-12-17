@@ -158,7 +158,7 @@
     <div class="mains__poste indigo"><i class="dessous"><img src="images/mains/gant-gauche.webp" alt=""></i><img src="images/capots/cab.webp" alt=""><i><img src="images/mains/gant-gauche.webp" alt=""></i></div>
     <div class="mains__poste argent"><img src="images/capots/wokp.webp" alt=""><i><img src="images/mains/gant-bas.webp" alt=""></i></div>
   </div>
-  <h1 class="mains__titre" data-module="titre">Un coup de foudre au premier <span>site</span><i style="--x:0%;--y:0%;--n:0"></i><i style="--x:72%;--y:0%;--n:1"></i><i style="--x:28%;--y:100%;--n:2"></i><i style="--x:100%;--y:100%;--n:3"></i></h1>
+  <h1 class="mains__titre" data-module="titre">Un coup de foudre au premier <span class="mains__eclat">site</span><i class="mains__trait" aria-hidden="true"><i style="--c:-1"></i><i style="--c:1"></i><i></i></i></h1>
   <button class="mains__matiere" style="--rang:0;--ton:#12a594" aria-label="Voir le cube de verre" data-module="bouton"></button>
   <button class="mains__matiere" style="--rang:1;--ton:linear-gradient(135deg,#f6dfe6,#cdeeee)" aria-label="Voir le cube de nacre" data-clair data-module="bouton"></button>
   <button class="mains__matiere" style="--rang:2;--ton:linear-gradient(135deg,#0d2238,#5b8fc4 55%,#0d2238)" aria-label="Voir le cube de chrome" data-module="bouton"></button>
@@ -254,17 +254,18 @@
     <button class="ballon__un est-etoile" tabindex="-1" aria-hidden="true"><img data-zone-src="images/ballon/etoile.webp" alt=""><i></i></button>
     <button class="ballon__un est-coeur" tabindex="-1" aria-hidden="true"><img data-zone-src="images/ballon/coeur.webp" alt=""><i></i></button>
     <button class="ballon__un est-rond" tabindex="-1" aria-hidden="true"><img data-zone-src="images/ballon/rond.webp" alt=""><i></i></button>
-<div class="ballon__coffret">
+    <div class="ballon__coffret">
       <img class="nu" data-src="images/ballon/coffret-nu.webp" alt="">
       <img class="couvercle" data-src="images/ballon/couvercle.webp" alt="">
       <img class="ouvert" data-src="images/ballon/coffret-ouvert.webp" alt="">
-      <div class="ballon__pochette"><button class="ballon__fiche" data-ouvre="maquette" data-etend aria-label="Je la veux" tabindex="-1"><svg viewBox="0 0 150 200" aria-hidden="true"><rect width="150" height="200" rx="11" fill="#fff"/><path d="M0 11Q0 0 11 0H139Q150 0 150 11V74C128 88 112 62 84 74S34 92 0 76Z" fill="var(--ecume)"/><path d="M0 64C34 80 58 50 88 60S130 72 150 58V74C128 88 112 62 84 74S34 92 0 76Z" fill="var(--mer)"/><circle cx="118" cy="27" r="11" fill="#fff"/><g fill="var(--encre)"><circle cx="13" cy="12" r="2.6"/><circle cx="21" cy="12" r="2.6" opacity=".5"/><circle cx="29" cy="12" r="2.6" opacity=".25"/></g><text x="75" y="113" text-anchor="middle" font-size="21" fill="var(--encre)" style="font-family:var(--titre-police)">Ta maquette</text><g fill="var(--encre)" opacity=".13"><rect x="27" y="126" width="96" height="6" rx="3"/><rect x="41" y="138" width="68" height="6" rx="3"/></g><rect x="35" y="157" width="80" height="26" rx="10" fill="var(--encre)"/><path d="M66 170h17m-6-6 6 6-6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <img class="ouvert devant" data-src="images/ballon/coffret-ouvert.webp" alt="">
-      <img class="ruban" data-src="images/ballon/ruban-a.webp" alt=""><img class="ruban" data-src="images/ballon/ruban-b.webp" alt="">
-      <div class="ballon__lacet"><img class="pan" data-src="images/ballon/pan-g.webp" alt=""><img class="pan" data-src="images/ballon/pan-d.webp" alt=""><img class="boucle" data-src="images/ballon/boucle-g.webp" alt=""><img class="boucle" data-src="images/ballon/boucle-d.webp" alt=""><img data-src="images/ballon/coeur-noeud.webp" alt=""></div>
+      <canvas class="ballon__noeud" data-planche="images/ballon/noeud.webp"></canvas>
       <img class="ferme" data-zone-src="images/ballon/coffret.webp" alt=""><img class="allume" data-zone-src="images/ballon/coffret-allume.webp" alt=""><img class="allume" data-zone-src="images/ballon/coffret-allume.webp" alt="">
       <button class="ballon__ouvrir" aria-label="Ouvrir le coffret"></button>
     </div>
+    <canvas class="ballon__vue" aria-hidden="true"></canvas>
+    <button class="ballon__livre" data-etend data-vers="maquette" aria-label="Ouvrir le livre" hidden></button>
+    <form class="ballon__prenom" inert><input name="prenom" aria-label="Ton prénom" placeholder="Ton prénom" maxlength="16" autocomplete="given-name" enterkeyhint="go"><button aria-label="Ouvrir mon livre"><svg class="icone" aria-hidden="true"><use href="#i-fleche-droite"/></svg></button></form>
   </div>
   <div class="ballon__mots" data-rangee="mots">
     <h2 data-module="titre">Un cadeau <em>t'attend</em></h2>

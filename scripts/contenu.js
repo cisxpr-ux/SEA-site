@@ -18,25 +18,129 @@ const CONTENU = {
         "image": "images/projets/cab-pc.webp",
         "coque": "#4a4d72",
         "texte": "#44527a",
-        "stickers": "images/stickers/cab.webp"
+        "stickers": "images/stickers/cab.webp",
+        "ilot": [
+          {
+            "carte": "barres",
+            "titre": "Ventes",
+            "fond": [
+              "#8b5cf6",
+              "#5b34c9"
+            ]
+          },
+          {
+            "carte": "objet",
+            "image": "images/stickers/logo-fiches-produit.webp",
+            "titre": "Magasin",
+            "fond": [
+              "#3f9aa6",
+              "#17606d"
+            ]
+          },
+          {
+            "carte": "objet",
+            "image": "images/stickers/logo-camion.webp",
+            "titre": "Livraison",
+            "fond": [
+              "#5b7fd6",
+              "#2f4a97"
+            ]
+          },
+          {
+            "carte": "heure"
+          }
+        ]
       },
       {
         "image": "images/projets/prix-eclair-pc.webp",
         "coque": "#e9c6ce",
         "texte": "#a8485f",
-        "stickers": "images/stickers/prix-eclair.webp"
+        "stickers": "images/stickers/prix-eclair.webp",
+        "ilot": [
+          {
+            "carte": "objet",
+            "image": "images/stickers/logo-photo.webp",
+            "titre": "Photo",
+            "fond": [
+              "#e0708c",
+              "#a8375a"
+            ]
+          },
+          {
+            "carte": "objet",
+            "image": "images/stickers/logo-boite.webp",
+            "titre": "Recherche",
+            "fond": [
+              "#8b5cf6",
+              "#5b34c9"
+            ]
+          },
+          {
+            "carte": "jauge",
+            "titre": "Bon prix",
+            "fond": [
+              "#2fae84",
+              "#12705a"
+            ]
+          },
+          {
+            "carte": "heure"
+          }
+        ]
       },
       {
         "image": "images/projets/dinislam-pc.webp",
         "coque": "#e4e08c",
         "texte": "#7c7a10",
-        "stickers": "images/stickers/dinislam.webp"
+        "stickers": "images/stickers/dinislam.webp",
+        "ilot": [
+          {
+            "carte": "coran"
+          },
+          {
+            "carte": "hegire"
+          },
+          {
+            "carte": "objet",
+            "image": "images/stickers/logo-bibliotheque.webp",
+            "titre": "Lecture",
+            "fond": [
+              "#e6a94a",
+              "#b36a1c"
+            ]
+          },
+          {
+            "carte": "heure"
+          }
+        ]
       },
       {
         "image": "images/projets/wokp-pc.webp",
         "coque": "#c9cacd",
         "texte": "#4d5f65",
-        "stickers": "images/stickers/wokp.webp"
+        "stickers": "images/stickers/wokp.webp",
+        "ilot": [
+          {
+            "carte": "photo",
+            "image": "images/ilot/creature.webp"
+          },
+          {
+            "carte": "photo",
+            "image": "images/ilot/mascotte.webp"
+          },
+          {
+            "carte": "objet",
+            "image": "images/stickers/logo-shok.webp",
+            "titre": "Jeu",
+            "fond": [
+              "#8e1a35",
+              "#5c0d22"
+            ]
+          },
+          {
+            "carte": "heure"
+          }
+        ]
       }
     ]
   },
@@ -227,6 +331,8 @@ const LOURDES = {
   "tour": {
     "scripts": [
       "trois",
+      "clavier",
+      "ilot",
       "ordinateur",
       "formes",
       "monde",
@@ -244,7 +350,11 @@ const LOURDES = {
       "images/stickers/logo-fiches-produit.webp",
       "images/stickers/logo-photo.webp",
       "images/stickers/logo-bibliotheque.webp",
-      "images/stickers/logo-shok.webp"
+      "images/stickers/logo-shok.webp",
+      "images/stickers/logo-camion.webp",
+      "images/stickers/logo-boite.webp",
+      "images/ilot/creature.webp",
+      "images/ilot/mascotte.webp"
     ]
   },
   "soie": {
@@ -263,14 +373,16 @@ const LOURDES = {
   },
   "ballon": {
     "scripts": [
+      "trois",
+      "pieces",
+      "livre",
+      "habillage",
+      "livre-du-coffret",
       "cordelette",
       "volume",
       "ballon"
     ],
     "images": [
-      "images/ballon/boucle-d.webp",
-      "images/ballon/boucle-g.webp",
-      "images/ballon/coeur-noeud.webp",
       "images/ballon/coeur.webp",
       "images/ballon/coffret-allume.webp",
       "images/ballon/coffret-nu.webp",
@@ -282,11 +394,10 @@ const LOURDES = {
       "images/ballon/cordelette-or.webp",
       "images/ballon/couvercle.webp",
       "images/ballon/etoile.webp",
-      "images/ballon/pan-d.webp",
-      "images/ballon/pan-g.webp",
+      "images/ballon/livre-cordon.webp",
+      "images/ballon/livre-soie.webp",
+      "images/ballon/noeud.webp",
       "images/ballon/rond.webp",
-      "images/ballon/ruban-a.webp",
-      "images/ballon/ruban-b.webp",
       "images/ballon/s-argent.webp",
       "images/ballon/s-mer.webp",
       "images/ballon/s-or.webp",

@@ -6,7 +6,7 @@
 //   le dernier u de .62 à 1.02   ne part pas : il vient se poser au milieu de la page, entier, le même air à gauche et à droite
 // Arriver sur la scène joue le premier chapitre d'un coup ; le bouton de chaque carte joue le suivant. Après le dernier (lire), sa page défile doucement, et la molette ou le doigt la mènent ;
 // au bout, la matrice (outils/sites/moteurs/matrice.js) tombe dans l'écran, avec un bouton : il nous y fait entrer, et l'on est dans la suite du site.
-// Le brief dit la couleur de chaque ordinateur, ses stickers et la clé de sa planète, ou le chemin de sa capture (donnees.mondes : cle ou image) ; les planètes viennent d'un univers (donnees.planetes, outils/mondes).
+// Le brief dit la couleur de chaque ordinateur, ses stickers et la clé de sa planète, ou le chemin de sa capture (donnees.mondes : cle ou image), et les quatre cartes de son îlot (ilot, décrites dans outils/3DWEB/moteurs/ilot.js) ; les planètes viennent d'un univers (donnees.planetes, outils/mondes).
 (() => {
   'use strict';
   const zone = document.querySelector('.tour');
@@ -34,7 +34,7 @@
     camera.position.set(0, .1, 5.3); camera.lookAt(0, 0, 0);
     return { scene, camera, vivre: t => { astre.rotation.set(.3, t * .13, -.08); globe.vivre(t); } };
   }
-  // --- Un projet à la place d'un monde : sa capture, qu'on parcourt doucement de haut en bas ; le dernier se parcourt à la main (lu) ---
+  // --- Un projet à la place d'un monde : sa capture, qu'on parcourt doucement de haut en bas, jamais plus courte que l'écran ; le dernier se parcourt à la main (lu) ---
   function capture({ image, coque }) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, RATIO, .1, 60), LOIN = 10, haut = 2 * LOIN * Math.tan(Math.PI / 12), large = haut * RATIO;
     scene.background = new THREE.Color(coque);
@@ -43,7 +43,7 @@
     let reste = 0;                                                      // ce que la capture a de plus haut que l'écran
     texture(image, t => {
       page.material.map = t; page.material.needsUpdate = true;
-      const h = large * t.image.height / t.image.width; page.scale.y = h / haut; reste = Math.max(0, h - haut); page.visible = true; lancer();
+      const h = Math.max(haut, large * t.image.height / t.image.width); page.scale.y = h / haut; reste = h - haut; page.visible = true; lancer();
     });
     return { scene, camera, vivre: (t, lu) => { page.position.y = -reste / 2 + reste * (lu ?? .5 - .5 * Math.cos(t * .22)); } };
   }
@@ -68,11 +68,10 @@
     try { rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true }); } catch (e) { zone.classList.add('est-plate'); return; }
     rendu.toneMappingExposure = 1.02;
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, .05, 60); camera.position.z = LOIN;
-    const pmrem = new THREE.PMREMGenerator(rendu); scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), .04).texture; scene.environmentIntensity = .5; pmrem.dispose();
-    const clef = new THREE.DirectionalLight('#ffffff', 1.9); clef.position.set(-4, 7, 8); scene.add(clef);
+    ORDINATEUR.eclairer(scene, rendu);
     const pieces = ORDINATEUR.pieces();
     const postes = CHAPITRES.map((m, i) => {
-      const o = ORDINATEUR.creer(m.coque, pieces, m.stickers && texture(m.stickers));
+      const o = ORDINATEUR.creer(m.coque, pieces, m.stickers && texture(m.stickers), m.ilot?.map(c => c.image ? { ...c, image: TEXTURES[c.image] } : c)); o.calme = CALME;
       // L'image de l'écran a ses réductions toutes prêtes : petite, elle se lisse, et le texte ne scintille pas quand la page défile
       o.cible = new THREE.WebGLRenderTarget(1280, Math.round(1280 / RATIO), { samples: 4, colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 }); o.verre.map = o.cible.texture; o.vu = false;
       Object.defineProperty(o, 'monde', { get: () => o.fait ||= m.image ? capture(m) : monde(m.cle, i === N - 1 ? .8 : .5) });
@@ -109,6 +108,7 @@ const pose = Math.min(.62 * 2 * tan * LOIN / HAUT, .86 * 2 * tan * LOIN * large 
       const couvre = Math.min(EH / 2 / tan, EL / 2 / (tan * large)) * .985;
       o.tout.position.set(lerp(x0, 0, milieu), lerp(lerp(y0 - rang * 1.9 * ech * (rang > 0 ? 1 : 0) + envol * 5.4, -MILIEU * pose, milieu), -ECRAN.y, plat), lerp(0, LOIN - couvre - ECRAN.z, plat));
       o.tout.visible = u > -3.2 && (der || u < 1.02);
+      o.effacer(plat); o.sol.material.opacity = ouvert * (1 - envol) * (1 - plat);                  // son ombre de contact : seulement quand il est posé
       o.actif = o.tout.visible && u > -.45; o.plat = plat; o.milieu = milieu;
       const vu = doux(.12, .28, u) * (1 - doux(.32, .46, u)); cartes[i].style.setProperty('--vu', vu.toFixed(3)); cartes[i].classList.toggle('est-la', vu > .5);
     });

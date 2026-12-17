@@ -1,5 +1,5 @@
 // La demande de maquette : les questions en plein écran (CONTENU.maquette), une réponse passe à la suivante,
-// puis les coordonnées. La demande part par la messagerie du visiteur, ou se copie.
+// puis les coordonnées. La demande part par la messagerie du visiteur, ou se copie. Une autre pièce peut déjà connaître son prénom (« visiteur:prenom ») : il est alors écrit d'avance.
 {
   const { titre, phrase, questions } = CONTENU.maquette;
   const boite = document.querySelector('#maquette');
@@ -40,5 +40,6 @@
   });
   corps.addEventListener('input', e => { coordonnees[e.target.name] = e.target.value; });
   corps.addEventListener('submit', e => { e.preventDefault(); envoyer('Ma maquette offerte', demande()); });
+  addEventListener('visiteur:prenom', ({ detail }) => { coordonnees.prenom = detail || coordonnees.prenom; });
   boite.addEventListener('ouvre', afficher);
 }

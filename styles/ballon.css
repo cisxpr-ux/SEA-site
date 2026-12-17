@@ -1,6 +1,6 @@
 /* Le bouquet de ballons, de vraies photos : à droite, les mots à gauche ; sur téléphone, en haut, les mots dessous. Ses mesures sont en centièmes de sa largeur (--u), les mêmes que dans piece.js. */
 .ballon{position:relative;overflow:hidden;background:radial-gradient(90% 80% at 72% 38%,#fff,var(--brume) 45%,var(--ecume))}
-.ballon__bouquet{--u:calc(min(46vw,76svh)/100);position:absolute;top:calc(50% + 22px);left:72%;width:calc(100*var(--u));height:calc(114*var(--u));translate:-50% -50%;perspective:1400px}
+.ballon__bouquet{--livre-y:43;--livre-haut:61;--u:calc(min(46vw,76svh)/100);position:absolute;top:calc(50% + 22px);left:72%;width:calc(100*var(--u));height:calc(114*var(--u));translate:-50% -50%;perspective:1400px}
 .ballon__fils{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none}   /* derrière les ballons : les cordelettes y entrent ; la marge leur laisse la place de se balancer */
 /* Chaque ballon est posé par son milieu ; piece.js le déplace */
 .ballon__un{position:absolute;top:calc(var(--y)*var(--u));left:calc(var(--x)*var(--u));width:calc(var(--l)*var(--u));aspect-ratio:var(--r,1);margin:calc(var(--l)/var(--r,1)/-2*var(--u)) 0 0 calc(var(--l)/-2*var(--u));will-change:transform}
@@ -24,22 +24,31 @@
 @keyframes ballon-reflet{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
 /* Le coffret, fermé : deux photos au même pixel près, éteinte et allumée de l'intérieur. La seconde ne se voit que dans un anneau qui part du nœud et grandit : seuls les trous du papier s'allument.
    Deux anneaux de quatre secondes, le second deux secondes après, comme la trame de chargement (pieces/trame) */
-/* Son ouverture (piece.js la joue) : les morceaux sont découpés dans les mêmes photos, au même pixel près. Fermé, une seule image se montre */
-.ballon__coffret :is(.nu,.ouvert,.couvercle,.ruban,.ballon__lacet,.ballon__pochette){visibility:hidden}
-.ballon__lacet,.ballon__pochette,.ballon__ouvrir{position:absolute;inset:0}
+/* Son ouverture (piece.js la joue) : la boîte sans ruban, son couvercle, son intérieur, au même pixel près ; par-dessus, le nœud qui se défait, une planche d'images (outils/sites/ruban.py), dont le cadre déborde de la
+   boîte pour que les pans tombent dessous. Fermé, une seule photo se montre */
+.ballon__coffret :is(.nu,.ouvert,.couvercle,.ballon__noeud){visibility:hidden}
+.ballon__ouvrir{position:absolute;inset:0}
+.ballon__noeud{position:absolute;z-index:4;left:-5.76%;top:-.78%;width:111.7%;height:139.5%;pointer-events:none}
 .ballon__ouvrir{z-index:5;width:100%;height:100%}
 .s-ouvre :is(.ferme,.allume,.ballon__ouvrir),.s-ouvert :is(.ferme,.allume,.ballon__ouvrir){visibility:hidden}
-.s-ouvre :is(.nu,.ruban,.ballon__lacet){visibility:visible}
-.s-ouvert :is(.ouvert,.couvercle,.ballon__pochette){visibility:visible}
+.s-ouvre .nu,:is(.s-ouvre,.s-ouvert) .ballon__noeud{visibility:visible}
+.s-ouvert :is(.ouvert,.couvercle){visibility:visible}
 .s-ouvert .nu{visibility:hidden}
 .ballon__coffret .devant{clip-path:polygon(0 37%,9% 37.4%,28.4% 53.9%,31% 54.5%,90.8% 47.6%,100% 47.6%,100% 100%,0 100%)}
-.ballon__pochette{clip-path:inset(-80% -10% 5% -10%);pointer-events:none}
-.ballon__fiche{position:absolute;left:33%;top:-13%;width:46%;aspect-ratio:.75;translate:0 110%;pointer-events:auto;cursor:pointer}
-.ballon__fiche svg{display:block;width:100%;transition:translate .4s var(--glisse),rotate .4s var(--glisse)}
-.ballon__fiche.posee{translate:0 0;rotate:-3deg}
-.ballon__fiche.posee svg{animation:ballon-flotte 3.2s ease-in-out infinite}
-.ballon__fiche:hover svg{translate:0 -7%;rotate:3deg}
-@keyframes ballon-flotte{50%{translate:0 -3%}}
+/* Le livre (moteurs/livre-du-coffret.js) : sa toile couvre tout le bouquet, avec la même marge que les cordelettes ; tant qu'il sort, piece.js la coupe au bord de la boîte. Un bouton invisible est posé sur lui : fermé, sur sa
+   couverture ; ouvert, sur sa page de droite, d'où part l'extension. Dessous, la capsule où l'on écrit son prénom, qui s'écrit en même temps sur la couverture */
+.ballon__vue{position:absolute;z-index:3;inset:-12%;width:124%;height:124%;pointer-events:none}
+.ballon__livre{--page:calc(var(--livre-haut)*.761);position:absolute;z-index:4;top:calc((var(--livre-y) - var(--livre-haut)/2)*var(--u));left:calc((50 - var(--page)/2)*var(--u));width:calc(var(--page)*var(--u));height:calc(var(--livre-haut)*var(--u));border-radius:12px}
+.ballon__livre.est-ouvert{left:calc(50*var(--u))}
+.ballon__prenom{position:absolute;z-index:4;top:calc((var(--livre-y) + var(--livre-haut)/2 + 5)*var(--u));left:50%;display:flex;align-items:center;width:250px;height:56px;padding:6px;border-radius:var(--rayon);background:#fff;translate:-50% 14px;opacity:0;transition:opacity .45s ease,translate .6s var(--glisse)}
+.ballon__prenom.est-la{translate:-50% 0;opacity:1}
+.ballon__prenom input{flex:1;height:100%;padding:0 6px 0 16px;border:0;background:none;font-size:17px}
+.ballon__prenom input::placeholder{color:var(--encre-douce);opacity:1}
+.ballon__prenom input:focus-visible{outline:none}
+.ballon__prenom:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.ballon__prenom button{display:grid;place-items:center;width:44px;height:44px;border-radius:calc(var(--rayon) - 6px);background:var(--encre);color:#fff}
+.ballon__prenom .icone{transition:translate .45s var(--glisse)}
+.ballon__prenom button:hover .icone{translate:3px 0}
 @property --onde{syntax:"<percentage>";inherits:false;initial-value:0%}
 .ballon__coffret{position:absolute;z-index:2;top:calc(75*var(--u));left:calc(30*var(--u));width:calc(38*var(--u));aspect-ratio:1;transform-origin:52% 21%;will-change:transform}
 .ballon__coffret .allume{mask:radial-gradient(circle at 52% 21%,transparent calc(var(--onde)*.42),#000 calc(var(--onde)*.86),#000 calc(var(--onde)*.92),transparent var(--onde));animation:ballon-onde 4s linear infinite}

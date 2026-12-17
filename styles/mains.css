@@ -19,20 +19,48 @@
 .argent i{left:19.1%;top:70.2%;width:42%}
 .mains__poste i>img{display:block;width:100%;transition:translate .9s cubic-bezier(.4,0,.2,1) calc(var(--quand) + 1.25s)}
 .est-jouee .mains__poste i>img{translate:var(--de)}
-/* Le décor descend d'une hauteur de bandeau tant qu'il est là : le cube reste au milieu, entre le menu et le titre */
-.mains .sonde__images{translate:0 45px;transition:translate .6s var(--glisse)}
-.range .mains .sonde__images{translate:0 0}
-/* Le titre : un cadre fin aux coins doux, qui s'ouvre d'un trait ; quatre poignées arrondies, posées en miroir d'un coin à l'autre, jamais l'une au-dessus de l'autre ; puis les lettres tombent une à une (piece.js, --n) */
+/* Sur ordinateur, le décor descend d'une hauteur de bandeau tant qu'il est là : le cube reste au milieu, entre le menu et le titre. Sur téléphone, ce sont les ordinateurs qui le bordent, et ils ne bougent pas : lui non plus */
+@media (min-width:821px){
+  .mains .sonde__images{translate:0 45px;transition:translate .6s var(--glisse)}
+  .range .mains .sonde__images{translate:0 0}
+}
+/* Le titre : un cadre fin aux coins doux, qui s'ouvre d'un trait ; deux carrés en sortent, du milieu du haut vers les deux coins ; puis les lettres tombent une à une (piece.js, --n) */
 .mains{--titre-haut:54.5svh;--titre-corps:min(4.2vw,64px);--sous:calc(var(--titre-haut) + var(--titre-corps)*1.9 + 34px)}
 .mains__titre,.mains__appel{position:absolute;z-index:3;left:50%;translate:-50% 0}
-.mains__titre{top:var(--titre-haut);width:max-content;padding:.26em .7em .38em;color:#fff;font-size:var(--titre-corps);white-space:nowrap;line-height:1.26;text-align:center;pointer-events:none}
-.mains__titre::before{content:"";position:absolute;inset:0;border:1.5px solid rgb(255 255 255/.9);border-radius:14px;background:rgb(255 255 255/.12);scale:0 .01;transition:scale .5s var(--glisse)}
-.est-jouee .mains__titre::before{scale:1;transition:scale .6s var(--glisse) 2.1s}
-.mains__titre>i{position:absolute;top:var(--y);left:var(--x);width:12px;height:12px;margin:-6px;border-radius:4px;background:#fff;scale:0;transition:scale .4s var(--ressort)}
-.est-jouee .mains__titre>i{scale:1;transition-delay:calc(2.6s + var(--n)*.07s)}
+.mains__titre{top:var(--titre-haut);width:max-content;padding:.26em .7em .38em;color:#fff;font-size:var(--titre-corps);white-space:nowrap;line-height:1.26;text-align:center;pointer-events:none;transition:color .5s}
+.mains__titre::before{content:"";position:absolute;inset:0;border:1.5px solid rgb(255 255 255/.9);border-radius:14px;background:rgb(255 255 255/.12);scale:0 .01;transition:scale .5s var(--glisse),border-color .5s,background-color .5s}
+.est-jouee .mains__titre::before{scale:1;transition-delay:2.1s,0s,0s}
+/* Les trois carrés suivent le trait, arrondis compris (offset-path, le même contour que le cadre) ; ils se déforment par transform, jamais par scale, qui passerait avant le trait et les en décollerait. Une place se compte depuis le milieu du haut : --c dit le côté (-1 gauche, 1 droite), --coin la distance jusqu'au
+   milieu d'un arrondi, --tour la longueur du trait. Deux se posent dans les coins du haut, en miroir, aux couleurs des deux autres cubes ; le troisième n'existe que pendant le passage (.passe, piece.js) */
+.mains__trait{--cote:12px;--milieu:calc(50cqw - 13.25px);--coin:calc(50cqw - 2.84px);--tour:calc(200cqw + 200cqh - 22.75px);position:absolute;inset:.75px;container-type:size}
+.mains__trait>i{position:absolute;left:0;top:0;width:var(--cote);height:var(--cote);border-radius:32%;background:var(--ton,#fff);offset-path:inset(0 round 13.25px);offset-distance:var(--milieu);offset-rotate:auto 0deg;transform:scale(0)}
+.est-jouee .mains__trait>i:not(:last-child){offset-distance:calc(var(--milieu) + var(--c)*var(--coin));offset-rotate:auto 45deg;transform:scale(1);transition:offset-distance .8s var(--glisse) 2.6s,offset-rotate .8s var(--glisse) 2.6s,transform .4s var(--ressort) 2.6s}
+/* Le passage, quand on change de cube : ils partent en sens inverse, l'un vers la gauche, l'autre vers la droite, s'étirent dans leur course, se croisent en bas et remontent par l'autre côté. En haut, au milieu, le troisième
+   les attend dans la couleur du cube qui s'en va : ils le touchent, il la donne, prend celle du cube qui arrive, et disparaît avec elle. Eux reculent d'un coup sec et se posent à l'opposé */
+.mains .passe>i:not(:last-child){animation:mains-court 1.5s both}
+.mains .passe>i:last-child{animation:mains-donne 1.5s both}
+@keyframes mains-court{
+  0%{offset-distance:calc(var(--milieu) + var(--c)*(var(--tour) - var(--coin)));offset-rotate:auto 45deg;transform:scale(1);background:var(--avant);animation-timing-function:cubic-bezier(.6,0,.7,.72)}
+  12%{offset-rotate:auto 0deg}
+  34%{transform:scale(2.1,.72)}
+  56%{transform:scale(2.1,.72)}
+  67.9%{background:var(--avant)}
+  68%{offset-distance:calc(var(--milieu) + var(--c)*var(--cote)*1.08);offset-rotate:auto 0deg;transform:scale(.8,1.2);background:var(--ton);animation-timing-function:cubic-bezier(.15,.75,.3,1)}
+  86%{offset-rotate:auto 0deg;transform:scale(1.25,.9)}
+  100%{offset-distance:calc(var(--milieu) + var(--c)*var(--coin));offset-rotate:auto 45deg;transform:scale(1);background:var(--ton)}
+}
+@keyframes mains-donne{
+  0%,22%{transform:scale(0);background:var(--avant);animation-timing-function:cubic-bezier(.3,1.6,.5,1)}
+  44%,66%{transform:scale(1.15)}
+  67.9%{background:var(--avant)}
+  68%{background:var(--ton)}
+  74%{transform:scale(.7,1.5)}
+  82%{transform:scale(1.15)}
+  100%{transform:scale(0);background:var(--ton)}
+}
 .mains__titre b{display:inline-block;font-weight:inherit;opacity:0;translate:0 -.7em;rotate:-8deg;transition:opacity .25s ease,translate .6s var(--ressort),rotate .6s var(--ressort);transition-delay:calc(2.5s + var(--n)*34ms)}
 .est-jouee .mains__titre b{opacity:1;translate:0 0;rotate:0deg}
-.mains__titre span{color:var(--clair)}
+.mains__eclat{color:var(--clair);transition:color .5s}
 .mains__appel{top:var(--sous);opacity:0;translate:-50% 18px;transition:opacity .8s ease 3.2s,translate .9s cubic-bezier(.2,.7,.2,1) 3.2s}
 .est-jouee .mains__appel{opacity:1;translate:-50% 0}
 .mains__matiere{position:absolute;z-index:3;top:calc(var(--sous) + 76px);left:calc(50% + (var(--rang) - 1)*54px);width:44px;height:44px;translate:-50% 0;opacity:0;transition:opacity .6s ease calc(3.5s + var(--rang)*.08s)}
@@ -45,17 +73,15 @@
 .mains__appel .icone{transition:translate .45s var(--glisse)}
 .mains__appel:hover .icone{translate:5px 0}
 /* Sur un décor clair (data-clair sur sa pastille), le titre et son cadre passent à l'encre */
-.mains__titre,.mains__titre>i,.mains__titre::before,.mains__titre span{transition-property:color,scale,background-color,border-color}
 .fond-clair .mains__titre{color:var(--encre)}
-.fond-clair .mains__titre span{color:var(--accent)}
+.fond-clair .mains__eclat{color:var(--accent)}
 .fond-clair .mains__titre::before{border-color:color-mix(in srgb,var(--encre) 75%,transparent);background:rgb(255 255 255/.3)}
-.fond-clair .mains__titre>i{background:var(--encre)}
 .fond-clair .mains__matiere[aria-pressed=true]::before{outline-color:var(--encre)}
 @media (max-width:820px){
   .mains__scene{--large:40cqw;--fin:.95}
   .mains{--titre-haut:57.5svh;--titre-corps:5.7vw;--sous:calc(var(--titre-haut) + var(--titre-corps)*1.9 + 26px)}
-  .mains__titre>i{width:9px;height:9px;margin:-4.5px;border-radius:3px}
+  .mains__trait{--cote:9px}
   .mains__matiere{top:calc(var(--sous) + 68px)}
   .rose{--x1:.27;--y1:20cqh}.jaune{--x1:.75;--y1:22cqh}.indigo{--x1:.26;--y1:calc(100cqh - 100px)}.argent{--x1:.73;--y1:calc(100cqh - 92px)}
 }
-@media (prefers-reduced-motion:reduce){.mains *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.mains *{transition:none!important;animation:none!important}}

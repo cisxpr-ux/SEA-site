@@ -1,7 +1,7 @@
 // Une cordelette : un corps de serpent, une file de vertèbres tenues à distance égale, dessinée avec une vraie photo de tresse. Elle sort du centre d'un objet, par-dessous, descend d'abord dans son axe,
 // puis suit avec son poids et son retard. Les mesures sont celles de la scène qui l'appelle.
 //   const c = CORDELETTE.creer({ image, epais, long, phase });   image : un motif de tresse vertical qui se répète ; long : sa longueur
-//   c.avancer(h, temps, { x, y, angle }, { x, y });               un pas de h secondes ; l'attache (et le penché de l'objet), le nœud d'arrivée
+//   c.avancer(h, temps, { x, y, angle }, { x, y });               un pas de h secondes ; l'attache (et le penché de l'objet), le nœud d'arrivée (ou rien : le bout est libre, il pend et ondule)
 //   c.peindre(plume, echelle, dx, dy);
 const CORDELETTE = (() => {
   'use strict';
@@ -15,15 +15,15 @@ const CORDELETTE = (() => {
     const im = new Image(); im.onload = () => { tresse = enrouler(im); }; im.src = image;
 
     // Deux vertèbres tiennent dans l'objet, l'une au-dessus de l'autre : la cordelette en sort droit, dans son axe
-    function attacher(a, b) { const s = Math.sin(a.angle) * pas, c = Math.cos(a.angle) * pas; Object.assign(corps[0], { x: a.x + s, y: a.y - c }); Object.assign(corps[1], { x: a.x, y: a.y }); Object.assign(corps[OS - 1], b); }
+    function attacher(a, b) { const s = Math.sin(a.angle) * pas, c = Math.cos(a.angle) * pas; Object.assign(corps[0], { x: a.x + s, y: a.y - c }); Object.assign(corps[1], { x: a.x, y: a.y }); if (b) Object.assign(corps[OS - 1], b); }
     const tendre = (p, q, voulu, moins) => { const dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy) || 1; if (moins && l >= voulu) return; const f = (l - voulu) / l / 2 * (moins ? .35 : 1); p.x += dx * f; p.y += dy * f; q.x -= dx * f; q.y -= dy * f; };
 
     return {
       avancer(h, t, a, b) {
-        if (!corps) corps = Array.from({ length: OS }, (_, k) => { const p = k / (OS - 1), x = a.x + (b.x - a.x) * p, y = a.y + (b.y - a.y) * p; return { x, y, ax: x, ay: y }; });
+        if (!corps) corps = Array.from({ length: OS }, (_, k) => { const p = k / (OS - 1), x = a.x + ((b ?? a).x - a.x) * p, y = a.y + ((b?.y ?? a.y + long) - a.y) * p; return { x, y, ax: x, ay: y }; });
         const reste = Math.exp(-AIR * h), souffle = Math.sin(t * 1.3 + phase) * 5;
         corps.forEach((o, k) => { const vx = (o.x - o.ax) * reste, vy = (o.y - o.ay) * reste; o.ax = o.x; o.ay = o.y; o.x += vx + (souffle + Math.sin(t * 2.1 - k * .35 + phase) * 4) * h * h; o.y += vy + POIDS * h * h; });
-        const l = Math.max(pas, Math.hypot(a.x - b.x, a.y - b.y) / (OS - 2));
+        const l = b ? Math.max(pas, Math.hypot(a.x - b.x, a.y - b.y) / (OS - 2)) : pas;
         for (let n = 0; n < TOURS; n++) { attacher(a, b); for (let k = 1; k < OS; k++) tendre(corps[k - 1], corps[k], l); for (let k = 2; k < OS; k++) tendre(corps[k - 2], corps[k], l * SOUPLE, true); }
         attacher(a, b);
       },
